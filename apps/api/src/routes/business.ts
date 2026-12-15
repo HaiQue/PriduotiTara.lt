@@ -133,6 +133,9 @@ export function businessRoutes(db: Db) {
 
   r.post('/pickups', async (req, res) => {
     const body = pickupSchema.parse(req.body);
+    if (req.user!.businessStatus !== 'active') {
+      throw new HttpError(403, 'Paskyra dar laukia patvirtinimo – susisieksime per 1 darbo dieną');
+    }
     const loc = await ownLocation(req, body.locationId);
     const [open] = await db
       .select({ c: sql<number>`count(*)::int` })

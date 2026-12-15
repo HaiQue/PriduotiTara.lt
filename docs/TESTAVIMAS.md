@@ -27,7 +27,17 @@ Demonstraciniai duomenys: `npm run db:seed:demo --workspace=@priduotitara/api`.
 - [ ] Pakeitus gavėjus po patvirtinimo – patvirtinimas dingsta
 - [ ] Telefone (iPhone / Android): meniu, užsakymo forma, pasidalijimas
 
+**Registracija**
+
+- [ ] „Registruotis“ → užpildyti formą → patenkama į kliento paskyrą su pranešimu „laukia patvirtinimo“
+- [ ] Kol nepatvirtinta – „Kviesti surinkėją“ neaktyvus, bet gavėjus pridėti galima
+- [ ] Tas pats el. paštas antrą kartą – klaida
+- [ ] Surinkėjo anketa viešame puslapyje → atsiranda „Surinkėjai“ kaip „laukia“
+
 **Administratorius**
+
+- [ ] „Klientai“: laukiantis klientas viršuje → „Patvirtinti“ → klientas gali užsakyti
+- [ ] „Naujas slaptažodis“ → senas nebegalioja, klientas atjungiamas
 
 - [ ] Paraiška iš viešo puslapio atsiranda „Klientai“, sukūrus paskyrą rodomas laikinas slaptažodis
 - [ ] Priskirti surinkėją, „Pakeliui“, „Paimta“, įvesti kvitą

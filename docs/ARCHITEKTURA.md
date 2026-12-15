@@ -8,7 +8,10 @@ Naršyklė (React SPA)  ──/api──▶  Express API  ──▶  PostgreSQL
         └──── @priduotitara/shared ──┘   (pinigų logika, IBAN, tipai, API kontraktas)
 ```
 
-Produkcijoje vienas Node procesas atiduoda ir API, ir sukompiliuotą svetainę – mažiau infrastruktūros pradžioje.
+Produkcijoje du variantai:
+
+- **Netlify** (dabar): svetainė – statiniai failai, API – viena Netlify Function, DB – Netlify DB (Neon). Žr. [NETLIFY.md](NETLIFY.md).
+- **Vienas Node procesas** (`npm start`) atiduoda ir API, ir svetainę – tinka bet kuriam VPS.
 
 ## Duomenų modelis
 

@@ -21,6 +21,8 @@ export const pickupWindowEnum = pgEnum('pickup_window', ['asap', 'today_evening'
 export const payoutKindEnum = pgEnum('payout_kind', ['client', 'collector']);
 export const payoutStatusEnum = pgEnum('payout_status', ['pending', 'paid']);
 export const leadStatusEnum = pgEnum('lead_status', ['new', 'approved', 'rejected']);
+/** Savarankiškai užsiregistravęs verslas laukia administratoriaus patvirtinimo. */
+export const businessStatusEnum = pgEnum('business_status', ['pending', 'active']);
 
 const createdAt = () => timestamp('created_at', { withTimezone: true }).notNull().defaultNow();
 
@@ -28,6 +30,8 @@ export const businesses = pgTable('businesses', {
   id: uuid('id').primaryKey().defaultRandom(),
   name: text('name').notNull(),
   type: text('type').notNull().default('Kita'),
+  phone: text('phone').notNull().default(''),
+  status: businessStatusEnum('status').notNull().default('active'),
   createdAt: createdAt(),
 });
 

@@ -1,7 +1,7 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Navigate, useLocation } from 'react-router';
 import type { ReactNode } from 'react';
-import type { Role } from '@priduotitara/shared';
+import type { BusinessStatus, Role } from '@priduotitara/shared';
 import { api } from './api';
 import { Spinner } from '../components/ui';
 
@@ -11,6 +11,7 @@ export interface Me {
   name: string;
   role: Role;
   businessId: string | null;
+  businessStatus: BusinessStatus | null;
 }
 
 export function useMe() {

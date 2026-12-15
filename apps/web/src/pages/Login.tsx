@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Navigate, useNavigate, useSearchParams } from 'react-router';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { Logo } from '../components/Logo';
 import { Button, Field, Input } from '../components/ui';
@@ -64,7 +64,10 @@ export function Login() {
           Prisijungti
         </Button>
         <p className="text-[13px] text-muted">
-          Paskyros dar neturite? <a href="/#pilotas">Užpildykite paraišką</a>.
+          Paskyros dar neturite? <Link to="/registracija">Užsiregistruokite</Link>.
+        </p>
+        <p className="text-[13px] text-muted">
+          Pamiršote slaptažodį? Parašykite <a href="mailto:info@priduotitara.lt">info@priduotitara.lt</a> – atsiųsime naują.
         </p>
       </form>
     </div>

@@ -75,4 +75,4 @@ Visos sumos saugomos **centais** (sveikais skaičiais). Centų likučiai dalijan
 - Kortelių duomenų **nerenkame** – tik IBAN: tikrinamas (mod 97), DB saugomas **šifruotas** (AES-256-GCM, `IBAN_ENCRYPTION_KEY`), rodomas užmaskuotas.
 - Pinigų ir gavėjų veiksmai rašomi į `audit_log`.
 
-Daugiau: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md), [docs/TESTAVIMAS.md](docs/TESTAVIMAS.md), [CONTRIBUTING.md](CONTRIBUTING.md).
+Daugiau: [docs/NETLIFY.md](docs/NETLIFY.md) (paleidimas internete), [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md), [docs/TESTAVIMAS.md](docs/TESTAVIMAS.md), [CONTRIBUTING.md](CONTRIBUTING.md).

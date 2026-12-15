@@ -3,7 +3,8 @@ import { z } from 'zod';
 import { eq } from 'drizzle-orm';
 import { BUSINESS_TYPES, VOLUME_OPTIONS, isValidIban } from '@priduotitara/shared';
 import type { Db } from '../db/client';
-import { businesses, leads, locations, recipients } from '../db/schema';
+import { businesses, collectors, leads, locations, recipients } from '../db/schema';
+import { rateLimit } from '../lib/rate-limit';
 import { invalidateConfirmation } from '../services/split';
 import { encryptIban } from '../lib/crypto';
 import { audit } from '../lib/audit';
@@ -19,12 +20,27 @@ const leadSchema = z.object({
   address: z.string().trim().max(200).default(''),
 });
 
+const collectorApplicationSchema = z.object({
+  name: z.string().trim().min(2, 'Įveskite vardą').max(120),
+  phone: z.string().trim().min(6, 'Įveskite telefoną').max(40),
+  email: z.union([z.email('Neteisingas el. paštas').trim().toLowerCase(), z.literal('')]).default(''),
+  area: z.string().trim().max(80).default(''),
+});
+
 export function publicRoutes(db: Db) {
   const r = Router();
+  const formLimit = rateLimit({ max: 10, windowMs: 60 * 60_000, message: 'Per daug užklausų, pabandykite vėliau' });
 
-  r.post('/leads', async (req, res) => {
+  r.post('/leads', formLimit, async (req, res) => {
     const data = leadSchema.parse(req.body);
     await db.insert(leads).values(data);
+    res.status(201).json({ ok: true });
+  });
+
+  /** Norintys tapti surinkėjais – atsiranda administratoriaus sąraše kaip „laukia“. */
+  r.post('/collectors', formLimit, async (req, res) => {
+    const data = collectorApplicationSchema.parse(req.body);
+    await db.insert(collectors).values({ ...data, email: data.email || null, status: 'pending' });
     res.status(201).json({ ok: true });
   });
 

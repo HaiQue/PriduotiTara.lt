@@ -37,7 +37,7 @@ export function ClientLayout() {
   const nav = [
     { to: '/klientas', label: 'Apžvalga', end: true },
     { to: '/klientas/paemimai', label: 'Paėmimai' },
-    { to: '/klientas/pasidalijimas', label: 'Pasidalijimas ir išmokos' },
+    { to: '/klientas/pasidalijimas', label: 'Pasidalijimas' },
     { to: '/klientas/nustatymai', label: 'Nustatymai' },
   ];
 
@@ -107,6 +107,12 @@ export function ClientLayout() {
           <ErrorBox error={q.error} onRetry={() => q.refetch()} />
         ) : location ? (
           <LocationCtx.Provider value={{ location, locations }}>
+            {me?.businessStatus === 'pending' && (
+              <div role="status" className="rounded-[14px] border border-warn-line bg-warn-bg px-5 py-4 text-sm text-warn-fg">
+                <strong>Paskyra laukia patvirtinimo.</strong> Susisieksime per 1 darbo dieną ir suderinsime pirmą paėmimą. Tuo metu galite
+                susivesti gavėjus ir jų IBAN – užsakyti paėmimą bus galima po patvirtinimo.
+              </div>
+            )}
             <Outlet />
           </LocationCtx.Provider>
         ) : (

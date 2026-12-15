@@ -33,7 +33,7 @@ test('administratorius patvirtina paraišką ir sukuria paskyrą', async ({ page
   await page.getByRole('button', { name: 'Sukurti paskyrą' }).click();
   await page.getByLabel('Padalinio pavadinimas').fill('Centras');
   await page.getByLabel('Paėmimo adresas').fill('Pilies g. 1, Vilnius');
-  await page.getByRole('button', { name: 'Patvirtinti' }).click();
+  await page.locator('form').getByRole('button', { name: 'Patvirtinti' }).click();
   const creds = page.locator('pre');
   await expect(creds).toContainText('baras@e2e.lt');
   tempPassword = (await creds.textContent())!.match(/Laikinas slaptažodis: (\S+)/)![1]!;
@@ -74,7 +74,7 @@ test('administratorius priskiria surinkėją ir įveda kvitą', async ({ page })
 
 test('klientas nustato pasidalijimą ir patvirtina', async ({ page }) => {
   await loginAs(page, 'baras@e2e.lt', tempPassword);
-  await page.getByRole('link', { name: 'Pasidalijimas ir išmokos' }).click();
+  await page.getByRole('link', { name: 'Pasidalijimas' }).click();
   await expect(page.getByText('40,00 €').first()).toBeVisible();
 
   await page.getByLabel('Darbuotojas pats įves savo IBAN').uncheck();

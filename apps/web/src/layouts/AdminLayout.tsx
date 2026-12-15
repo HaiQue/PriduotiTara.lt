@@ -21,7 +21,13 @@ export function AdminLayout() {
   const items = [
     { to: '/admin', label: 'Skydelis', icon: LayoutGrid, end: true },
     { to: '/admin/uzsakymai', label: 'Užsakymai', icon: ListOrdered, badge: data?.kpis.activeCount, badgeTone: 'mint' },
-    { to: '/admin/klientai', label: 'Klientai', icon: Building2, badge: data?.actions.newLeads, badgeTone: 'amber' },
+    {
+      to: '/admin/klientai',
+      label: 'Klientai',
+      icon: Building2,
+      badge: data ? data.actions.newLeads + data.actions.pendingClients : undefined,
+      badgeTone: 'amber',
+    },
     { to: '/admin/surinkejai', label: 'Surinkėjai', icon: Users, badge: data?.actions.pendingCollectors, badgeTone: 'amber' },
     { to: '/admin/ismokos', label: 'Išmokos', icon: CreditCard, badge: data?.actions.readyPayouts, badgeTone: 'amber' },
   ];

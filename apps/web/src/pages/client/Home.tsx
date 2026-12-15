@@ -9,6 +9,7 @@ import type { ClientOverview } from '@priduotitara/shared';
 import { Avatar, Button, Card, CardHeader, Empty, ErrorBox, Spinner, Stat, cx, table } from '../../components/ui';
 import { useLocationCtx } from '../../layouts/ClientLayout';
 import { useConfirm } from '../../components/ConfirmDialog';
+import { useMe } from '../../lib/auth';
 
 const AVATAR_COLORS = ['bg-forest-text', 'bg-[#F2E3C6]', 'bg-[#D6E2F5]', 'bg-[#EBD9E8]', 'bg-mint-soft', 'bg-warn-bg'];
 
@@ -220,6 +221,7 @@ function Tracker({ data }: { data: ClientOverview }) {
 
 export function ClientHome() {
   const { location } = useLocationCtx();
+  const { data: me } = useMe();
   const q = useQuery({
     queryKey: ['business', 'overview', location.id],
     queryFn: () => api.get<ClientOverview>(`/business/overview?locationId=${location.id}`),
@@ -228,6 +230,7 @@ export function ClientHome() {
   if (q.isLoading) return <Spinner />;
   if (q.error || !q.data) return <ErrorBox error={q.error} onRetry={() => q.refetch()} />;
   const d = q.data;
+
   return (
     <>
       <div>
@@ -241,7 +244,7 @@ export function ClientHome() {
         <OrderForm
           locationId={location.id}
           pickupNote={location.pickupNote}
-          disabled={d.active.filter((a) => a.status === 'pending').length >= 3}
+          disabled={me?.businessStatus !== 'active' || d.active.filter((a) => a.status === 'pending').length >= 3}
         />
         <Tracker data={d} />
       </div>

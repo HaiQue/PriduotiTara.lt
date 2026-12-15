@@ -77,9 +77,11 @@ const tones: Record<Tone, string> = {
   danger: 'bg-danger-bg text-danger-fg',
 };
 
-export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
+export function Badge({ tone = 'neutral', className, children }: { tone?: Tone; className?: string; children: ReactNode }) {
   return (
-    <span className={cx('inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold', tones[tone])}>{children}</span>
+    <span className={cx('inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold', tones[tone], className)}>
+      {children}
+    </span>
   );
 }
 

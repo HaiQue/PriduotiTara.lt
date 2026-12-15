@@ -1,0 +1,30 @@
+# Netlify: svetainė (apps/web/dist) + API kaip Netlify Function. Instrukcija – docs/NETLIFY.md
+[build]
+  command = "node scripts/netlify-build.mjs"
+  publish = "apps/web/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  # pg neprivaloma native biblioteka – nenaudojame.
+  ignored_node_modules = ["pg-native"]
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true
+
+# Vieno puslapio programa: visi kiti keliai – index.html (pvz. /prisijungti, /klientas).
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"

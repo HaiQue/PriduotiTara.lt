@@ -1,11 +1,26 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
+import { BUSINESS_TYPES } from '@priduotitara/shared';
 import type { Db } from '../db/client';
-import { users } from '../db/schema';
-import { createSession, destroySession, requireRole } from '../auth';
+import { businesses, users } from '../db/schema';
+import { authUserSelect, createSession, destroySession, requireRole } from '../auth';
 import { hashPassword, verifyPassword } from '../lib/password';
 import { HttpError } from '../lib/http';
+import { rateLimit } from '../lib/rate-limit';
+import { audit } from '../lib/audit';
+import { createBusinessAccount } from '../services/clients';
+
+export const registerSchema = z.object({
+  company: z.string().trim().min(2, 'Įveskite įmonės ar vietos pavadinimą').max(120),
+  businessType: z.enum(BUSINESS_TYPES, 'Pasirinkite tipą'),
+  address: z.string().trim().min(5, 'Įveskite adresą, iš kur paimti tarą').max(200),
+  contactName: z.string().trim().min(2, 'Įveskite vardą').max(120),
+  phone: z.string().trim().min(6, 'Įveskite telefoną').max(40),
+  email: z.email('Neteisingas el. paštas').trim().toLowerCase(),
+  password: z.string().min(8, 'Slaptažodis – bent 8 simboliai').max(200),
+  acceptTerms: z.literal(true, 'Reikia sutikti su sąlygomis'),
+});
 
 const loginSchema = z.object({ email: z.string().trim().toLowerCase(), password: z.string().min(1) });
 
@@ -42,8 +57,42 @@ export function authRoutes(db: Db) {
     }
     failures.delete(key);
     await createSession(db, res, user.id);
-    res.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, businessId: user.businessId } });
+    res.json({ user: await authUser(user.id) });
   });
+
+  async function authUser(id: string) {
+    const [u] = await db
+      .select(authUserSelect)
+      .from(users)
+      .leftJoin(businesses, eq(businesses.id, users.businessId))
+      .where(eq(users.id, id));
+    return u!;
+  }
+
+  /** Savarankiška verslo registracija: paskyra sukuriama iš karto, bet užsakyti galima tik po patvirtinimo. */
+  r.post(
+    '/register',
+    rateLimit({ max: 5, windowMs: 60 * 60_000, message: 'Per daug registracijų iš šio tinklo, pabandykite vėliau' }),
+    async (req, res) => {
+      const data = registerSchema.parse(req.body);
+      const { userId, businessId } = await createBusinessAccount(db, {
+        company: data.company,
+        type: data.businessType,
+        phone: data.phone,
+        locationName: data.company,
+        address: data.address,
+        contactName: data.contactName,
+        email: data.email,
+        passwordHash: await hashPassword(data.password),
+        status: 'pending',
+      });
+      await createSession(db, res, userId);
+      const user = await authUser(userId);
+      req.user = user;
+      await audit(db, req, 'business.register', 'business', businessId, { email: data.email });
+      res.status(201).json({ user });
+    },
+  );
 
   r.post('/logout', async (req, res) => {
     await destroySession(db, req, res);

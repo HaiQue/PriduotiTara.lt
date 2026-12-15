@@ -6,6 +6,7 @@ import { Logo } from '../components/Logo';
 import { Button, Field, Input, Select, cx } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { useMe, homeFor } from '../lib/auth';
+import { useApiForm } from '../lib/form';
 
 const benefits = [
   {
@@ -57,6 +58,58 @@ const faq = [
     'Taip. Vienoje paskyroje valdote visus padalinius, kiekvienas turi savo komandą ir pasidalijimą.',
   ],
 ];
+
+function CollectorForm() {
+  const [open, setOpen] = useState(false);
+  const { form, set, errors, state, submit, formError } = useApiForm({ name: '', phone: '', email: '', area: '' });
+  if (state === 'sent') {
+    return (
+      <p role="status" className="flex items-center gap-2.5 rounded-xl bg-white px-5 py-4 font-semibold text-forest">
+        <Check className="size-5 text-brand" aria-hidden /> Ačiū! Paskambinsime per kelias dienas.
+      </p>
+    );
+  }
+  if (!open) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex h-[52px] items-center rounded-xl bg-forest px-6 text-base font-bold text-white"
+      >
+        Tapti surinkėju
+      </button>
+    );
+  }
+  return (
+    <form
+      onSubmit={submit((f) => api.post('/public/collectors', f))}
+      noValidate
+      aria-label="Surinkėjo anketa"
+      className="grid w-full grid-cols-1 gap-3 rounded-2xl bg-white p-5 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_1fr_auto] lg:items-end"
+    >
+      <Field label="Vardas" error={errors.name}>
+        {(id) => <Input id={id} required value={form.name} onChange={set('name')} autoComplete="name" />}
+      </Field>
+      <Field label="Telefonas" error={errors.phone}>
+        {(id) => <Input id={id} type="tel" required value={form.phone} onChange={set('phone')} placeholder="+370" autoComplete="tel" />}
+      </Field>
+      <Field label="El. paštas (nebūtinas)" error={errors.email}>
+        {(id) => <Input id={id} type="email" value={form.email} onChange={set('email')} autoComplete="email" />}
+      </Field>
+      <Field label="Rajonas" error={errors.area}>
+        {(id) => <Input id={id} value={form.area} onChange={set('area')} placeholder="pvz. Senamiestis" />}
+      </Field>
+      <Button type="submit" loading={state === 'sending'} className="h-11">
+        Siųsti
+      </Button>
+      {formError && (
+        <p role="alert" className="text-sm text-danger-fg sm:col-span-2 lg:col-span-5">
+          {formError}
+        </p>
+      )}
+    </form>
+  );
+}
 
 function LeadForm() {
   const [form, setForm] = useState({
@@ -183,12 +236,14 @@ export function Landing() {
             >
               {me ? 'Mano paskyra' : 'Prisijungti'}
             </Link>
-            <a
-              href="#pilotas"
-              className="flex h-11 items-center rounded-[10px] bg-mint px-[18px] text-[15px] font-bold text-forest no-underline"
-            >
-              Tapti partneriu
-            </a>
+            {!me && (
+              <Link
+                to="/registracija"
+                className="flex h-11 items-center rounded-[10px] bg-mint px-[18px] text-[15px] font-bold text-forest no-underline"
+              >
+                Registruotis
+              </Link>
+            )}
           </div>
         </div>
       </header>
@@ -356,12 +411,7 @@ export function Landing() {
               Tapkite surinkėju: priimkite užsakymus, kai jums patogu, ir gaukite 50 % kiekvienos priduotos pakuotės užstato.
             </p>
           </div>
-          <a
-            href="mailto:info@priduotitara.lt?subject=Noriu%20tapti%20surink%C4%97ju"
-            className="flex h-[52px] items-center rounded-xl bg-forest px-6 text-base font-bold text-white no-underline"
-          >
-            Tapti surinkėju
-          </a>
+          <CollectorForm />
         </div>
       </section>
 
@@ -386,7 +436,20 @@ export function Landing() {
               ))}
             </ul>
           </div>
-          <LeadForm />
+          <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-4">
+            <Link
+              to="/registracija"
+              className="flex items-center justify-between gap-4 rounded-[20px] bg-mint px-6 py-5 text-forest no-underline"
+            >
+              <span>
+                <strong className="block text-lg">Norite pradėti iš karto?</strong>
+                <span className="text-sm">Užsiregistruokite per 2 minutes – patvirtinsime per 1 darbo dieną.</span>
+              </span>
+              <span className="shrink-0 rounded-xl bg-forest px-4 py-2.5 font-bold text-white">Registruotis</span>
+            </Link>
+            <p className="text-center text-sm text-forest-muted">arba palikite kontaktus – paskambinsime ir viską paaiškinsime</p>
+            <LeadForm />
+          </div>
         </div>
       </section>
 
@@ -409,7 +472,12 @@ export function Landing() {
               info@priduotitara.lt
             </a>
           </span>
-          <span>© {new Date().getFullYear()} PriduotiTara</span>
+          <span>
+            <Link className="text-forest-muted" to="/privatumas">
+              Privatumo politika
+            </Link>{' '}
+            · © {new Date().getFullYear()} PriduotiTara
+          </span>
         </div>
       </footer>
     </div>

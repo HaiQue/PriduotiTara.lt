@@ -1,5 +1,5 @@
 /** API atsakymų tipai – bendras kontraktas tarp serverio ir naršyklės. Datos JSON'e yra ISO eilutės. */
-import type { PickupStatus } from './types';
+import type { BusinessStatus, PickupStatus } from './types';
 
 export interface Location {
   id: string;
@@ -62,7 +62,7 @@ export interface AdminDashboard {
   };
   active: AdminPickup[];
   doneToday: AdminPickup[];
-  actions: { newLeads: number; readyPayouts: number; pendingCollectors: number };
+  actions: { newLeads: number; pendingClients: number; readyPayouts: number; pendingCollectors: number };
   collectors: {
     id: string;
     name: string;
@@ -139,6 +139,9 @@ export interface AdminClient {
   id: string;
   name: string;
   type: string;
+  phone: string;
+  status: BusinessStatus;
+  createdAt: string;
   users: { email: string; name: string }[];
   locations: { id: string; name: string; address: string; monthPickups: number; monthUnits: number }[];
 }

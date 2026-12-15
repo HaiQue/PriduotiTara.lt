@@ -49,3 +49,6 @@ export function periodLabel(period: string): string {
   const [y, m] = period.split('-').map(Number);
   return `${y} m. ${MONTHS[(m ?? 1) - 1]}`;
 }
+
+export const BUSINESS_STATUSES = ['pending', 'active'] as const;
+export type BusinessStatus = (typeof BUSINESS_STATUSES)[number];

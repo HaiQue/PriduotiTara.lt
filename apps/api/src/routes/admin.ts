@@ -5,13 +5,14 @@ import { ACTIVE_PICKUP_STATUSES, depositCents, isValidIban } from '@priduotitara
 import { decryptIban, encryptIban, maskStored } from '../lib/crypto';
 import { audit } from '../lib/audit';
 import type { Db } from '../db/client';
-import { businesses, collectors, leads, locations, payouts, pickups, users } from '../db/schema';
+import { businesses, collectors, leads, locations, payouts, pickups, sessions, users } from '../db/schema';
 import { requireRole } from '../auth';
 import { HttpError, notFound } from '../lib/http';
 import { generateTempPassword, hashPassword } from '../lib/password';
 import { buildPain001 } from '../lib/sepa';
 import { env } from '../env';
 import { TIMEZONE, currentPeriod, inPeriod, isPeriod } from '../services/period';
+import { createBusinessAccount } from '../services/clients';
 import { clientPayoutGroups, collectorPayoutGroups, materialize, pendingPayouts } from '../services/payouts';
 
 const idParam = z.uuid();
@@ -76,6 +77,10 @@ export function adminRoutes(db: Db) {
       .select({ c: sql<number>`count(*)::int` })
       .from(leads)
       .where(eq(leads.status, 'new'));
+    const [pendingClients] = await db
+      .select({ c: sql<number>`count(*)::int` })
+      .from(businesses)
+      .where(eq(businesses.status, 'pending'));
     const groups = await clientPayoutGroups(db, period);
     const colGroups = await collectorPayoutGroups(db, period);
     const ready = groups.filter((g) => g.status === 'ready');
@@ -99,6 +104,7 @@ export function adminRoutes(db: Db) {
       doneToday,
       actions: {
         newLeads: newLeads?.c ?? 0,
+        pendingClients: pendingClients?.c ?? 0,
         readyPayouts: ready.length + readyCols.length,
         pendingCollectors: cols.filter((c) => c.status === 'pending').length,
       },
@@ -262,6 +268,9 @@ export function adminRoutes(db: Db) {
         businessId: businesses.id,
         businessName: businesses.name,
         type: businesses.type,
+        phone: businesses.phone,
+        status: businesses.status,
+        createdAt: businesses.createdAt,
         locationId: locations.id,
         locationName: locations.name,
         address: locations.address,
@@ -280,7 +289,16 @@ export function adminRoutes(db: Db) {
       .groupBy(pickups.locationId);
     const map = new Map<
       string,
-      { id: string; name: string; type: string; users: { email: string; name: string }[]; locations: unknown[] }
+      {
+        id: string;
+        name: string;
+        type: string;
+        phone: string;
+        status: string;
+        createdAt: Date;
+        users: { email: string; name: string }[];
+        locations: unknown[];
+      }
     >();
     for (const row of rows) {
       if (!map.has(row.businessId)) {
@@ -288,6 +306,9 @@ export function adminRoutes(db: Db) {
           id: row.businessId,
           name: row.businessName,
           type: row.type,
+          phone: row.phone,
+          status: row.status,
+          createdAt: row.createdAt,
           users: us.filter((u) => u.businessId === row.businessId).map(({ email, name }) => ({ email, name })),
           locations: [],
         });
@@ -303,7 +324,37 @@ export function adminRoutes(db: Db) {
         });
       }
     }
-    res.json({ clients: [...map.values()] });
+    // Laukiantys patvirtinimo – viršuje.
+    const clients = [...map.values()].sort((a, b) => (a.status === b.status ? 0 : a.status === 'pending' ? -1 : 1));
+    res.json({ clients });
+  });
+
+  r.post('/clients/:id/activate', async (req, res) => {
+    const id = idParam.parse(req.params.id);
+    const [b] = await db.update(businesses).set({ status: 'active' }).where(eq(businesses.id, id)).returning({ id: businesses.id });
+    if (!b) throw notFound();
+    await audit(db, req, 'business.activate', 'business', id);
+    res.json({ ok: true });
+  });
+
+  /** Kol nėra el. laiškų – administratorius sugeneruoja laikiną slaptažodį ir perduoda klientui. */
+  r.post('/clients/:id/reset-password', async (req, res) => {
+    const id = idParam.parse(req.params.id);
+    const [user] = await db
+      .select({ id: users.id, email: users.email })
+      .from(users)
+      .where(and(eq(users.businessId, id), eq(users.role, 'business')))
+      .orderBy(asc(users.createdAt))
+      .limit(1);
+    if (!user) throw notFound('Kliento vartotojas nerastas');
+    const tempPassword = generateTempPassword();
+    await db
+      .update(users)
+      .set({ passwordHash: await hashPassword(tempPassword) })
+      .where(eq(users.id, user.id));
+    await db.delete(sessions).where(eq(sessions.userId, user.id));
+    await audit(db, req, 'user.reset_password', 'user', user.id);
+    res.json({ email: user.email, tempPassword });
   });
 
   const newClientSchema = z.object({
@@ -316,15 +367,11 @@ export function adminRoutes(db: Db) {
   });
 
   async function createClient(data: z.infer<typeof newClientSchema>) {
-    const [exists] = await db.select({ id: users.id }).from(users).where(eq(users.email, data.email));
-    if (exists) throw new HttpError(409, 'Vartotojas su tokiu el. paštu jau yra');
     const tempPassword = generateTempPassword();
-    const passwordHash = await hashPassword(tempPassword);
-    const businessId = await db.transaction(async (tx) => {
-      const [b] = await tx.insert(businesses).values({ name: data.company, type: data.type }).returning();
-      await tx.insert(locations).values({ businessId: b!.id, name: data.locationName, address: data.address });
-      await tx.insert(users).values({ email: data.email, name: data.contactName, passwordHash, role: 'business', businessId: b!.id });
-      return b!.id;
+    const { businessId } = await createBusinessAccount(db, {
+      ...data,
+      passwordHash: await hashPassword(tempPassword),
+      status: 'active',
     });
     return { businessId, email: data.email, tempPassword };
   }

@@ -16,6 +16,8 @@ import { RequireRole } from './lib/auth';
 import { Landing } from './pages/Landing';
 import { Login } from './pages/Login';
 import { Invite } from './pages/Invite';
+import { Register } from './pages/Register';
+import { Privacy } from './pages/Privacy';
 import { NotFound } from './pages/NotFound';
 import { AdminLayout } from './layouts/AdminLayout';
 import { ClientLayout } from './layouts/ClientLayout';
@@ -49,6 +51,8 @@ queryClient.getQueryCache().subscribe((e) => {
 const router = createBrowserRouter([
   { path: '/', element: <Landing /> },
   { path: '/prisijungti', element: <Login /> },
+  { path: '/registracija', element: <Register /> },
+  { path: '/privatumas', element: <Privacy /> },
   { path: '/iban/:token', element: <Invite /> },
   {
     path: '/admin',

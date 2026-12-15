@@ -11,6 +11,7 @@ import { Badge, Button, Card, CardHeader, Empty, ErrorBox, Field, Input, PageHea
 interface Created {
   email: string;
   tempPassword: string;
+  reset?: boolean;
 }
 
 function CredentialsNotice({ created, onClose }: { created: Created; onClose: () => void }) {
@@ -18,7 +19,8 @@ function CredentialsNotice({ created, onClose }: { created: Created; onClose: ()
   return (
     <div role="status" className="flex flex-col gap-3 rounded-[14px] border border-mint-line bg-mint-soft p-5">
       <strong className="text-brand-dark">
-        Paskyra sukurta. Perduokite klientui šiuos duomenis (slaptažodis rodomas tik vieną kartą):
+        {created.reset ? 'Naujas slaptažodis sugeneruotas.' : 'Paskyra sukurta.'} Perduokite klientui šiuos duomenis (slaptažodis rodomas
+        tik vieną kartą):
       </strong>
       <pre className="overflow-x-auto rounded-lg bg-white p-3 font-mono text-[13px]">{text}</pre>
       <div className="flex gap-2">
@@ -135,6 +137,43 @@ function LeadRow({ lead, onCreated }: { lead: Lead; onCreated: (c: Created) => v
   );
 }
 
+function ClientActions({ client, onReset }: { client: AdminClient; onReset: (c: Created) => void }) {
+  const ask = useConfirm();
+  const activate = useAction(() => api.post(`/admin/clients/${client.id}/activate`), [['admin']]);
+  const reset = useAction(() => api.post<Created>(`/admin/clients/${client.id}/reset-password`), [['admin']]);
+  return (
+    <div className="flex flex-col items-start gap-1.5">
+      {client.status === 'pending' && (
+        <Button size="sm" loading={activate.isPending} onClick={() => activate.mutate()}>
+          Patvirtinti
+        </Button>
+      )}
+      <Button
+        size="sm"
+        variant="ghost"
+        loading={reset.isPending}
+        onClick={async () => {
+          const ok = await ask({
+            title: 'Sugeneruoti naują slaptažodį?',
+            body: `${client.name}: senas slaptažodis nebegalios, visi įrenginiai bus atjungti.`,
+            confirmLabel: 'Sugeneruoti',
+          });
+          if (!ok) return;
+          const c = await reset.mutateAsync().catch(() => null);
+          if (c) onReset({ ...c, reset: true });
+        }}
+      >
+        Naujas slaptažodis
+      </Button>
+      {(activate.error || reset.error) && (
+        <p role="alert" className="text-xs text-danger-fg">
+          {(activate.error ?? reset.error)!.message}
+        </p>
+      )}
+    </div>
+  );
+}
+
 export function AdminClientsPage() {
   const [created, setCreated] = useState<Created | null>(null);
   const leads = useQuery({ queryKey: ['admin', 'leads'], queryFn: () => api.get<{ leads: Lead[] }>('/admin/leads').then((r) => r.leads) });
@@ -144,6 +183,7 @@ export function AdminClientsPage() {
   });
   const newLeads = leads.data?.filter((l) => l.status === 'new') ?? [];
   const oldLeads = leads.data?.filter((l) => l.status !== 'new').slice(0, 10) ?? [];
+  const pendingCount = clients.data?.filter((c) => c.status === 'pending').length ?? 0;
 
   return (
     <>
@@ -168,7 +208,10 @@ export function AdminClientsPage() {
         )}
       </Card>
       <Card className="overflow-hidden">
-        <CardHeader title="Aktyvūs klientai" />
+        <CardHeader
+          title="Klientai"
+          action={pendingCount > 0 ? <Badge tone="warn">{pendingCount} laukia patvirtinimo</Badge> : undefined}
+        />
         {clients.isLoading ? (
           <Spinner />
         ) : clients.error ? (
@@ -179,20 +222,23 @@ export function AdminClientsPage() {
           <Empty>Klientų dar nėra</Empty>
         ) : (
           <div className={table.wrap}>
-            <table className={`${table.table} min-w-[720px]`}>
+            <table className={`${table.table} min-w-[860px]`}>
               <thead>
                 <tr>
-                  <th scope="col" className={table.th} style={{ width: '26%' }}>
+                  <th scope="col" className={table.th} style={{ width: '24%' }}>
                     Verslas
                   </th>
-                  <th scope="col" className={table.th} style={{ width: '34%' }}>
+                  <th scope="col" className={table.th} style={{ width: '28%' }}>
                     Padaliniai
                   </th>
-                  <th scope="col" className={table.th} style={{ width: '20%' }}>
+                  <th scope="col" className={table.th} style={{ width: '16%' }}>
                     Šį mėnesį
                   </th>
-                  <th scope="col" className={table.th} style={{ width: '20%' }}>
-                    Paskyros
+                  <th scope="col" className={table.th} style={{ width: '18%' }}>
+                    Kontaktai
+                  </th>
+                  <th scope="col" className={table.th} style={{ width: '14%' }}>
+                    <span className="sr-only">Veiksmai</span>
                   </th>
                 </tr>
               </thead>
@@ -202,6 +248,11 @@ export function AdminClientsPage() {
                     <th scope="row" className={`${table.td} text-left`}>
                       <div className="font-semibold">{c.name}</div>
                       <div className="text-xs font-normal text-muted">{c.type}</div>
+                      {c.status === 'pending' && (
+                        <Badge tone="warn" className="mt-1">
+                          Laukia patvirtinimo · {formatDateTime(c.createdAt)}
+                        </Badge>
+                      )}
                     </th>
                     <td className={table.td}>
                       {c.locations.map((l) => (
@@ -216,8 +267,14 @@ export function AdminClientsPage() {
                     </td>
                     <td className={`${table.td} text-[13px]`}>
                       {c.users.map((u) => (
-                        <div key={u.email}>{u.email}</div>
+                        <div key={u.email}>
+                          {u.name} · <a href={`mailto:${u.email}`}>{u.email}</a>
+                        </div>
                       ))}
+                      {c.phone && <a href={`tel:${c.phone}`}>{c.phone}</a>}
+                    </td>
+                    <td className={table.td}>
+                      <ClientActions client={c} onReset={setCreated} />
                     </td>
                   </tr>
                 ))}

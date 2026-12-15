@@ -1,9 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
 import { and, eq, gt, lt } from 'drizzle-orm';
-import type { Role } from '@priduotitara/shared';
+import type { BusinessStatus, Role } from '@priduotitara/shared';
 import type { Db } from './db/client';
-import { sessions, users } from './db/schema';
+import { businesses, sessions, users } from './db/schema';
 import { env } from './env';
 import { HttpError } from './lib/http';
 
@@ -15,6 +15,8 @@ export interface AuthUser {
   name: string;
   role: Role;
   businessId: string | null;
+  /** Verslo paskyros būsena (tik rolei „business“). */
+  businessStatus: BusinessStatus | null;
 }
 
 declare global {
@@ -25,6 +27,15 @@ declare global {
     }
   }
 }
+
+export const authUserSelect = {
+  id: users.id,
+  email: users.email,
+  name: users.name,
+  role: users.role,
+  businessId: users.businessId,
+  businessStatus: businesses.status,
+};
 
 const hashToken = (token: string) => createHash('sha256').update(token).digest('hex');
 
@@ -55,9 +66,10 @@ export function loadUser(db: Db): RequestHandler {
     const token = req.cookies?.[SESSION_COOKIE];
     if (typeof token === 'string' && token.length > 0) {
       const [row] = await db
-        .select({ id: users.id, email: users.email, name: users.name, role: users.role, businessId: users.businessId })
+        .select(authUserSelect)
         .from(sessions)
         .innerJoin(users, eq(users.id, sessions.userId))
+        .leftJoin(businesses, eq(businesses.id, users.businessId))
         .where(and(eq(sessions.id, hashToken(token)), gt(sessions.expiresAt, new Date())))
         .limit(1);
       if (row) req.user = row;
