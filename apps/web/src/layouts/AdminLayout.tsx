@@ -1,6 +1,6 @@
 import { NavLink, Outlet } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
-import { LayoutGrid, ListOrdered, Building2, Users, CreditCard, LogOut } from 'lucide-react';
+import { LayoutGrid, ListOrdered, Building2, Users, CreditCard, Settings, LogOut } from 'lucide-react';
 import { Logo } from '../components/Logo';
 import { Avatar, cx } from '../components/ui';
 import { useLogout, useMe } from '../lib/auth';
@@ -30,6 +30,7 @@ export function AdminLayout() {
     },
     { to: '/admin/surinkejai', label: 'Surinkėjai', icon: Users, badge: data?.actions.pendingCollectors, badgeTone: 'amber' },
     { to: '/admin/ismokos', label: 'Išmokos', icon: CreditCard, badge: data?.actions.readyPayouts, badgeTone: 'amber' },
+    { to: '/admin/nustatymai', label: 'Nustatymai', icon: Settings },
   ];
 
   return (

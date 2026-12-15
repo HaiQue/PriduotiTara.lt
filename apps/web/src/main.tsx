@@ -26,6 +26,7 @@ import { AdminPickupsPage } from './pages/admin/Pickups';
 import { AdminCollectorsPage } from './pages/admin/Collectors';
 import { AdminClientsPage } from './pages/admin/Clients';
 import { AdminPayoutsPage } from './pages/admin/Payouts';
+import { AdminSettingsPage } from './pages/admin/Settings';
 import { ClientHome } from './pages/client/Home';
 import { ClientPickups } from './pages/client/Pickups';
 import { ClientSplit } from './pages/client/Split';
@@ -67,6 +68,7 @@ const router = createBrowserRouter([
       { path: 'klientai', element: <AdminClientsPage /> },
       { path: 'surinkejai', element: <AdminCollectorsPage /> },
       { path: 'ismokos', element: <AdminPayoutsPage /> },
+      { path: 'nustatymai', element: <AdminSettingsPage /> },
     ],
   },
   {
