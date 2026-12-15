@@ -11,6 +11,7 @@ import '@fontsource/space-grotesk/600.css';
 import '@fontsource/space-grotesk/700.css';
 import './index.css';
 import { ApiError } from './lib/api';
+import { ConfirmProvider } from './components/ConfirmDialog';
 import { RequireRole } from './lib/auth';
 import { Landing } from './pages/Landing';
 import { Login } from './pages/Login';
@@ -51,7 +52,11 @@ const router = createBrowserRouter([
   { path: '/iban/:token', element: <Invite /> },
   {
     path: '/admin',
-    element: <RequireRole role="admin"><AdminLayout /></RequireRole>,
+    element: (
+      <RequireRole role="admin">
+        <AdminLayout />
+      </RequireRole>
+    ),
     children: [
       { index: true, element: <AdminDashboardPage /> },
       { path: 'uzsakymai', element: <AdminPickupsPage /> },
@@ -62,7 +67,11 @@ const router = createBrowserRouter([
   },
   {
     path: '/klientas',
-    element: <RequireRole role="business"><ClientLayout /></RequireRole>,
+    element: (
+      <RequireRole role="business">
+        <ClientLayout />
+      </RequireRole>
+    ),
     children: [
       { index: true, element: <ClientHome /> },
       { path: 'paemimai', element: <ClientPickups /> },
@@ -76,7 +85,9 @@ const router = createBrowserRouter([
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
+      <ConfirmProvider>
+        <RouterProvider router={router} />
+      </ConfirmProvider>
     </QueryClientProvider>
   </StrictMode>,
 );

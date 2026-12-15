@@ -2,9 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { Router, type Request } from 'express';
 import { z } from 'zod';
 import { and, asc, desc, eq, inArray, sql } from 'drizzle-orm';
-import {
-  ACTIVE_PICKUP_STATUSES, BAG_OPTIONS, WINDOW_OPTIONS, isValidIban, maskIban, normalizeIban, shares,
-} from '@priduotitara/shared';
+import { ACTIVE_PICKUP_STATUSES, BAG_OPTIONS, WINDOW_OPTIONS, isValidIban, normalizeIban, shares } from '@priduotitara/shared';
 import type { Db } from '../db/client';
 import { collectors, locations, payouts, pickups, recipients, splitConfirmations } from '../db/schema';
 import { requireRole } from '../auth';
@@ -12,6 +10,8 @@ import { HttpError, notFound } from '../lib/http';
 import { currentPeriod, isPeriod } from '../services/period';
 import { earningsByLocation, previewSplit } from '../services/payouts';
 import { invalidateConfirmation } from '../services/split';
+import { encryptIban, maskStored } from '../lib/crypto';
+import { audit } from '../lib/audit';
 
 const uuid = z.uuid();
 
@@ -24,13 +24,22 @@ export function businessRoutes(db: Db) {
     const businessId = req.user!.businessId;
     if (!businessId) throw new HttpError(403, 'Paskyra nesusieta su verslu');
     if (id === undefined || id === '') {
-      const [first] = await db.select().from(locations).where(eq(locations.businessId, businessId)).orderBy(asc(locations.createdAt)).limit(1);
+      const [first] = await db
+        .select()
+        .from(locations)
+        .where(eq(locations.businessId, businessId))
+        .orderBy(asc(locations.createdAt))
+        .limit(1);
       if (!first) throw notFound('Padalinys nerastas');
       return first;
     }
     const parsed = uuid.safeParse(id);
     if (!parsed.success) throw notFound('Padalinys nerastas');
-    const [loc] = await db.select().from(locations).where(and(eq(locations.id, parsed.data), eq(locations.businessId, businessId))).limit(1);
+    const [loc] = await db
+      .select()
+      .from(locations)
+      .where(and(eq(locations.id, parsed.data), eq(locations.businessId, businessId)))
+      .limit(1);
     if (!loc) throw notFound('Padalinys nerastas');
     return loc;
   }
@@ -67,8 +76,15 @@ export function businessRoutes(db: Db) {
     const period = currentPeriod();
     const active = await db
       .select({
-        id: pickups.id, number: pickups.number, status: pickups.status, bags: pickups.bags, window: pickups.window,
-        scheduledAt: pickups.scheduledAt, createdAt: pickups.createdAt, assignedAt: pickups.assignedAt, pickedUpAt: pickups.pickedUpAt,
+        id: pickups.id,
+        number: pickups.number,
+        status: pickups.status,
+        bags: pickups.bags,
+        window: pickups.window,
+        scheduledAt: pickups.scheduledAt,
+        createdAt: pickups.createdAt,
+        assignedAt: pickups.assignedAt,
+        pickedUpAt: pickups.pickedUpAt,
         collectorName: collectors.name,
       })
       .from(pickups)
@@ -76,14 +92,25 @@ export function businessRoutes(db: Db) {
       .where(and(eq(pickups.locationId, loc.id), inArray(pickups.status, ACTIVE_PICKUP_STATUSES)))
       .orderBy(asc(pickups.createdAt));
     const recent = await db
-      .select({ id: pickups.id, number: pickups.number, deliveredAt: pickups.deliveredAt, units: pickups.units, depositCents: pickups.depositCents, collectorName: collectors.name })
+      .select({
+        id: pickups.id,
+        number: pickups.number,
+        deliveredAt: pickups.deliveredAt,
+        units: pickups.units,
+        depositCents: pickups.depositCents,
+        collectorName: collectors.name,
+      })
       .from(pickups)
       .leftJoin(collectors, eq(collectors.id, pickups.collectorId))
       .where(and(eq(pickups.locationId, loc.id), eq(pickups.status, 'delivered')))
       .orderBy(desc(pickups.deliveredAt))
       .limit(8);
     const e = (await earningsByLocation(db, period, loc.id)).get(loc.id) ?? { units: 0, depositCents: 0, pickupCount: 0 };
-    const recs = await db.select({ name: recipients.name }).from(recipients).where(and(eq(recipients.locationId, loc.id), eq(recipients.active, true))).orderBy(asc(recipients.createdAt));
+    const recs = await db
+      .select({ name: recipients.name })
+      .from(recipients)
+      .where(and(eq(recipients.locationId, loc.id), eq(recipients.active, true)))
+      .orderBy(asc(recipients.createdAt));
     res.json({
       location: loc,
       period,
@@ -114,7 +141,13 @@ export function businessRoutes(db: Db) {
     if ((open?.c ?? 0) >= 3) throw new HttpError(409, 'Jau turite laukiančių užsakymų');
     const [created] = await db
       .insert(pickups)
-      .values({ locationId: loc.id, bags: body.bags, window: body.window, scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : null, note: body.note })
+      .values({
+        locationId: loc.id,
+        bags: body.bags,
+        window: body.window,
+        scheduledAt: body.scheduledAt ? new Date(body.scheduledAt) : null,
+        note: body.note,
+      })
       .returning();
     res.status(201).json({ pickup: created });
   });
@@ -134,8 +167,15 @@ export function businessRoutes(db: Db) {
     const loc = await ownLocation(req, req.query.locationId);
     const rows = await db
       .select({
-        id: pickups.id, number: pickups.number, status: pickups.status, bags: pickups.bags, createdAt: pickups.createdAt,
-        deliveredAt: pickups.deliveredAt, units: pickups.units, depositCents: pickups.depositCents, collectorName: collectors.name,
+        id: pickups.id,
+        number: pickups.number,
+        status: pickups.status,
+        bags: pickups.bags,
+        createdAt: pickups.createdAt,
+        deliveredAt: pickups.deliveredAt,
+        units: pickups.units,
+        depositCents: pickups.depositCents,
+        collectorName: collectors.name,
       })
       .from(pickups)
       .leftJoin(collectors, eq(collectors.id, pickups.collectorId))
@@ -149,13 +189,25 @@ export function businessRoutes(db: Db) {
 
   async function splitState(locId: string, period: string) {
     const [loc] = await db.select().from(locations).where(eq(locations.id, locId));
-    const recs = await db.select().from(recipients).where(and(eq(recipients.locationId, locId), eq(recipients.active, true))).orderBy(asc(recipients.createdAt));
+    const recs = await db
+      .select()
+      .from(recipients)
+      .where(and(eq(recipients.locationId, locId), eq(recipients.active, true)))
+      .orderBy(asc(recipients.createdAt));
     const e = (await earningsByLocation(db, period, locId)).get(locId) ?? { units: 0, depositCents: 0, pickupCount: 0 };
     const { collectorCents, clientCents } = shares(e.depositCents);
     const preview = previewSplit(clientCents, recs, loc!.splitMode);
-    const [conf] = await db.select().from(splitConfirmations).where(and(eq(splitConfirmations.locationId, locId), eq(splitConfirmations.period, period)));
+    const [conf] = await db
+      .select()
+      .from(splitConfirmations)
+      .where(and(eq(splitConfirmations.locationId, locId), eq(splitConfirmations.period, period)));
     const history = await db
-      .select({ period: payouts.period, cents: sql<number>`sum(${payouts.amountCents})::int`, count: sql<number>`count(distinct ${payouts.recipientId})::int`, paid: sql<boolean>`bool_and(${payouts.status} = 'paid')` })
+      .select({
+        period: payouts.period,
+        cents: sql<number>`sum(${payouts.amountCents})::int`,
+        count: sql<number>`count(distinct ${payouts.recipientId})::int`,
+        paid: sql<boolean>`bool_and(${payouts.status} = 'paid')`,
+      })
       .from(payouts)
       .where(and(eq(payouts.locationId, locId), eq(payouts.kind, 'client')))
       .groupBy(payouts.period)
@@ -168,8 +220,11 @@ export function businessRoutes(db: Db) {
       recipients: recs.map((x) => {
         const line = preview.lines.find((l) => l.recipientId === x.id);
         return {
-          id: x.id, name: x.name, role: x.role, email: x.email,
-          ibanMasked: x.iban ? maskIban(x.iban) : null,
+          id: x.id,
+          name: x.name,
+          role: x.role,
+          email: x.email,
+          ibanMasked: maskStored(x.iban),
           invitePending: !!x.inviteToken,
           inviteToken: x.inviteToken,
           pct: x.pct,
@@ -202,10 +257,14 @@ export function businessRoutes(db: Db) {
     await db.transaction(async (tx) => {
       await tx.update(locations).set({ splitMode: body.mode }).where(eq(locations.id, loc.id));
       for (const p of body.pcts) {
-        await tx.update(recipients).set({ pct: p.pct }).where(and(eq(recipients.id, p.id), eq(recipients.locationId, loc.id)));
+        await tx
+          .update(recipients)
+          .set({ pct: p.pct })
+          .where(and(eq(recipients.id, p.id), eq(recipients.locationId, loc.id)));
       }
     });
     await invalidateConfirmation(db, loc.id);
+    await audit(db, req, 'split.update', 'location', loc.id, { mode: body.mode, pcts: body.pcts });
     res.json(await splitState(loc.id, currentPeriod()));
   });
 
@@ -216,6 +275,10 @@ export function businessRoutes(db: Db) {
     const state = await splitState(loc.id, period);
     if (state.problem) throw new HttpError(400, state.problem);
     await db.insert(splitConfirmations).values({ locationId: loc.id, period, confirmedBy: req.user!.id }).onConflictDoNothing();
+    await audit(db, req, 'split.confirm', 'location', loc.id, {
+      period,
+      lines: state.recipients.map((r) => ({ id: r.id, pct: r.previewPct, cents: r.previewCents })),
+    });
     res.json(await splitState(loc.id, period));
   });
 
@@ -231,17 +294,24 @@ export function businessRoutes(db: Db) {
     const loc = await ownLocation(req, body.locationId);
     const iban = body.iban ? normalizeIban(body.iban) : '';
     if (iban && !isValidIban(iban)) throw new HttpError(400, 'Neteisingas IBAN');
-    const [count] = await db.select({ c: sql<number>`count(*)::int` }).from(recipients).where(and(eq(recipients.locationId, loc.id), eq(recipients.active, true)));
+    const [count] = await db
+      .select({ c: sql<number>`count(*)::int` })
+      .from(recipients)
+      .where(and(eq(recipients.locationId, loc.id), eq(recipients.active, true)));
     if ((count?.c ?? 0) >= 20) throw new HttpError(409, 'Daugiausia 20 gavėjų');
     const [created] = await db
       .insert(recipients)
       .values({
-        locationId: loc.id, name: body.name, role: body.role, email: body.email || null,
-        iban: iban || null,
+        locationId: loc.id,
+        name: body.name,
+        role: body.role,
+        email: body.email || null,
+        iban: iban ? encryptIban(iban) : null,
         inviteToken: !iban ? randomBytes(24).toString('base64url') : null,
       })
       .returning();
     await invalidateConfirmation(db, loc.id);
+    await audit(db, req, 'recipient.create', 'recipient', created!.id, { locationId: loc.id, name: body.name, withIban: !!iban });
     res.status(201).json({ recipient: { id: created!.id } });
   });
 
@@ -254,11 +324,12 @@ export function businessRoutes(db: Db) {
     if (body.email !== undefined) patch.email = body.email || null;
     if (body.iban !== undefined && body.iban !== '') {
       if (!isValidIban(body.iban)) throw new HttpError(400, 'Neteisingas IBAN');
-      patch.iban = normalizeIban(body.iban);
+      patch.iban = encryptIban(body.iban);
       patch.inviteToken = null;
     }
     await db.update(recipients).set(patch).where(eq(recipients.id, rec.id));
     await invalidateConfirmation(db, rec.locationId);
+    await audit(db, req, 'recipient.update', 'recipient', rec.id, { fields: Object.keys(patch) });
     res.json({ ok: true });
   });
 
@@ -267,6 +338,7 @@ export function businessRoutes(db: Db) {
     // Neištriname – senose išmokose lieka nuoroda į gavėją.
     await db.update(recipients).set({ active: false, inviteToken: null }).where(eq(recipients.id, rec.id));
     await invalidateConfirmation(db, rec.locationId);
+    await audit(db, req, 'recipient.remove', 'recipient', rec.id, { name: rec.name });
     res.json({ ok: true });
   });
 

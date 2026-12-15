@@ -1,4 +1,5 @@
-import type { PickupStatus } from '@priduotitara/shared';
+/** API atsakymų tipai – bendras kontraktas tarp serverio ir naršyklės. Datos JSON'e yra ISO eilutės. */
+import type { PickupStatus } from './types';
 
 export interface Location {
   id: string;
@@ -22,6 +23,7 @@ export interface AdminPickup {
   deliveredAt: string | null;
   units: number | null;
   depositCents: number | null;
+  receiptNo: string | null;
   collectorId: string | null;
   collectorName: string | null;
   locationId: string;
@@ -61,7 +63,15 @@ export interface AdminDashboard {
   active: AdminPickup[];
   doneToday: AdminPickup[];
   actions: { newLeads: number; readyPayouts: number; pendingCollectors: number };
-  collectors: { id: string; name: string; area: string; online: boolean; busy: boolean; jobNumber: number | null; jobStatus: PickupStatus | null }[];
+  collectors: {
+    id: string;
+    name: string;
+    area: string;
+    online: boolean;
+    busy: boolean;
+    jobNumber: number | null;
+    jobStatus: PickupStatus | null;
+  }[];
 }
 
 export type GroupStatus = 'paid' | 'exported' | 'ready' | 'waiting_client';
@@ -80,7 +90,15 @@ export interface ClientPayoutGroup {
   status: GroupStatus;
   problem: string | null;
   preview: { recipientId: string; name: string; role: string; ibanMasked: string | null; hasIban: boolean; pct: number; cents: number }[];
-  payouts: { id: string; name: string; ibanMasked: string; pct: number | null; amountCents: number; status: 'pending' | 'paid'; paidAt: string | null }[];
+  payouts: {
+    id: string;
+    name: string;
+    ibanMasked: string;
+    pct: number | null;
+    amountCents: number;
+    status: 'pending' | 'paid';
+    paidAt: string | null;
+  }[];
 }
 
 export interface CollectorPayoutGroup {
@@ -129,17 +147,41 @@ export interface ClientOverview {
   location: Location;
   period: string;
   active: {
-    id: string; number: number; status: PickupStatus; bags: string; window: string; scheduledAt: string | null;
-    createdAt: string; assignedAt: string | null; pickedUpAt: string | null; collectorName: string | null;
+    id: string;
+    number: number;
+    status: PickupStatus;
+    bags: string;
+    window: string;
+    scheduledAt: string | null;
+    createdAt: string;
+    assignedAt: string | null;
+    pickedUpAt: string | null;
+    collectorName: string | null;
   }[];
   month: { units: number; depositCents: number; pickupCount: number; clientCents: number };
   recipients: string[];
-  recent: { id: string; number: number; deliveredAt: string; units: number; depositCents: number; collectorName: string | null; clientCents: number }[];
+  recent: {
+    id: string;
+    number: number;
+    deliveredAt: string;
+    units: number;
+    depositCents: number;
+    collectorName: string | null;
+    clientCents: number;
+  }[];
 }
 
 export interface ClientPickup {
-  id: string; number: number; status: PickupStatus; bags: string; createdAt: string; deliveredAt: string | null;
-  units: number | null; depositCents: number | null; collectorName: string | null; clientCents: number;
+  id: string;
+  number: number;
+  status: PickupStatus;
+  bags: string;
+  createdAt: string;
+  deliveredAt: string | null;
+  units: number | null;
+  depositCents: number | null;
+  collectorName: string | null;
+  clientCents: number;
 }
 
 export interface SplitRecipient {

@@ -1,5 +1,9 @@
 export class ApiError extends Error {
-  constructor(public status: number, message: string, public issues?: { path: string; message: string }[]) {
+  constructor(
+    public status: number,
+    message: string,
+    public issues?: { path: string; message: string }[],
+  ) {
     super(message);
   }
 }
@@ -22,7 +26,9 @@ async function request(method: Method, path: string, body?: unknown): Promise<Re
       if (data?.error) msg = data.error;
       issues = data?.issues;
       if (issues?.[0]?.message && data.error === 'Neteisingi duomenys') msg = issues[0].message;
-    } catch { /* ne JSON */ }
+    } catch {
+      /* ne JSON */
+    }
     throw new ApiError(res.status, msg, issues);
   }
   return res;

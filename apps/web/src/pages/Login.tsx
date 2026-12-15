@@ -40,11 +40,32 @@ export function Login() {
       <Logo dark />
       <form onSubmit={submit} className="flex w-full max-w-[400px] flex-col gap-4 rounded-[20px] bg-white p-8">
         <h1 className="text-2xl font-bold">Prisijungimas</h1>
-        <Field label="El. paštas">{(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}</Field>
-        <Field label="Slaptažodis">{(id) => <Input id={id} type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} />}</Field>
-        {error && <p role="alert" className="text-sm text-danger-fg">{error}</p>}
-        <Button type="submit" size="lg" loading={loading}>Prisijungti</Button>
-        <p className="text-[13px] text-muted">Paskyros dar neturite? <a href="/#pilotas">Užpildykite paraišką</a>.</p>
+        <Field label="El. paštas">
+          {(id) => <Input id={id} type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />}
+        </Field>
+        <Field label="Slaptažodis">
+          {(id) => (
+            <Input
+              id={id}
+              type="password"
+              autoComplete="current-password"
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          )}
+        </Field>
+        {error && (
+          <p role="alert" className="text-sm text-danger-fg">
+            {error}
+          </p>
+        )}
+        <Button type="submit" size="lg" loading={loading}>
+          Prisijungti
+        </Button>
+        <p className="text-[13px] text-muted">
+          Paskyros dar neturite? <a href="/#pilotas">Užpildykite paraišką</a>.
+        </p>
       </form>
     </div>
   );

@@ -6,7 +6,12 @@ afterAll(() => pool.end());
 
 async function setupClient(admin: Agent, email = 'baras@test.lt') {
   const created = await json(admin, 'post', '/api/admin/clients', {
-    company: 'Baras Testas', type: 'Baras', locationName: 'Centras', address: 'Pilies g. 1, Vilnius', contactName: 'Rūta', email,
+    company: 'Baras Testas',
+    type: 'Baras',
+    locationName: 'Centras',
+    address: 'Pilies g. 1, Vilnius',
+    contactName: 'Rūta',
+    email,
   });
   expect(created.status).toBe(201);
   const client = await login(email, created.body.tempPassword);
@@ -41,7 +46,10 @@ describe('autentifikacija ir teisės', () => {
 
   it('neteisingas slaptažodis – 401', async () => {
     await createAdmin();
-    const res = await request(app).post('/api/auth/login').set('Content-Type', 'application/json').send({ email: 'admin@test.lt', password: 'blogas' });
+    const res = await request(app)
+      .post('/api/auth/login')
+      .set('Content-Type', 'application/json')
+      .send({ email: 'admin@test.lt', password: 'blogas' });
     expect(res.status).toBe(401);
   });
 
@@ -56,7 +64,9 @@ describe('autentifikacija ir teisės', () => {
     const a = await setupClient(admin, 'a@test.lt');
     const b = await setupClient(admin, 'b@test.lt');
     expect((await a.client.get(`/api/business/overview?locationId=${b.locationId}`)).status).toBe(404);
-    expect((await json(a.client, 'post', '/api/business/pickups', { locationId: b.locationId, bags: '1-3', window: 'asap' })).status).toBe(404);
+    expect((await json(a.client, 'post', '/api/business/pickups', { locationId: b.locationId, bags: '1-3', window: 'asap' })).status).toBe(
+      404,
+    );
   });
 
   it('keičiančios užklausos be JSON atmetamos (CSRF apsauga)', async () => {
@@ -75,7 +85,11 @@ describe('autentifikacija ir teisės', () => {
 describe('paraiškos', () => {
   it('viešoje formoje sukurta paraiška patvirtinama ir sukuriama paskyra', async () => {
     const lead = await request(app).post('/api/public/leads').set('Content-Type', 'application/json').send({
-      company: 'Kavinė X', contact: 'Jonas', email: 'Kavine@Test.lt', businessType: 'Kavinė', volume: 'Nežinau',
+      company: 'Kavinė X',
+      contact: 'Jonas',
+      email: 'Kavine@Test.lt',
+      businessType: 'Kavinė',
+      volume: 'Nežinau',
     });
     expect(lead.status).toBe(201);
     const admin = await createAdmin();
@@ -89,7 +103,10 @@ describe('paraiškos', () => {
   });
 
   it('netinkama paraiška – aiški klaida', async () => {
-    const res = await request(app).post('/api/public/leads').set('Content-Type', 'application/json').send({ company: 'X', email: 'blogas' });
+    const res = await request(app)
+      .post('/api/public/leads')
+      .set('Content-Type', 'application/json')
+      .send({ company: 'X', email: 'blogas' });
     expect(res.status).toBe(400);
     expect(res.body.issues.length).toBeGreaterThan(0);
   });
@@ -105,7 +122,9 @@ describe('pilnas pinigų srautas', () => {
     // 3 gavėjai: du su IBAN, vienas per kvietimo nuorodą.
     expect((await json(client, 'post', '/api/business/recipients', { locationId, name: 'Rūta J.', iban: IBANS[0] })).status).toBe(201);
     expect((await json(client, 'post', '/api/business/recipients', { locationId, name: 'Darius P.', iban: IBANS[1] })).status).toBe(201);
-    expect((await json(client, 'post', '/api/business/recipients', { locationId, name: 'Eglė V.', iban: 'LT000000000000000000' })).status).toBe(400);
+    expect(
+      (await json(client, 'post', '/api/business/recipients', { locationId, name: 'Eglė V.', iban: 'LT000000000000000000' })).status,
+    ).toBe(400);
     expect((await json(client, 'post', '/api/business/recipients', { locationId, name: 'Eglė V.' })).status).toBe(201);
 
     await deliveredPickup(admin, client, locationId, collectorId, 1001); // 100,10 € → 50,05 surinkėjui, 50,05 klientui
@@ -118,8 +137,12 @@ describe('pilnas pinigų srautas', () => {
     // Darbuotojas įveda IBAN per nuorodą.
     const token = split.recipients.find((r: { name: string }) => r.name === 'Eglė V.').inviteToken;
     expect((await request(app).get(`/api/public/invite/${token}`)).body.name).toBe('Eglė V.');
-    expect((await request(app).post(`/api/public/invite/${token}`).set('Content-Type', 'application/json').send({ iban: 'LT12' })).status).toBe(400);
-    expect((await request(app).post(`/api/public/invite/${token}`).set('Content-Type', 'application/json').send({ iban: IBANS[2] })).status).toBe(200);
+    expect(
+      (await request(app).post(`/api/public/invite/${token}`).set('Content-Type', 'application/json').send({ iban: 'LT12' })).status,
+    ).toBe(400);
+    expect(
+      (await request(app).post(`/api/public/invite/${token}`).set('Content-Type', 'application/json').send({ iban: IBANS[2] })).status,
+    ).toBe(200);
     expect((await request(app).get(`/api/public/invite/${token}`)).status).toBe(404);
 
     split = (await client.get(`/api/business/split?locationId=${locationId}`)).body;
@@ -129,9 +152,21 @@ describe('pilnas pinigų srautas', () => {
 
     // Procentais: suma turi būti 100.
     const ids = split.recipients.map((r: { id: string }) => r.id);
-    const bad = await json(client, 'put', '/api/business/split', { locationId, mode: 'custom', pcts: ids.map((id: string) => ({ id, pct: 30 })) });
+    const bad = await json(client, 'put', '/api/business/split', {
+      locationId,
+      mode: 'custom',
+      pcts: ids.map((id: string) => ({ id, pct: 30 })),
+    });
     expect(bad.body.problem).toMatch(/100/);
-    const good = await json(client, 'put', '/api/business/split', { locationId, mode: 'custom', pcts: [{ id: ids[0], pct: 50 }, { id: ids[1], pct: 25 }, { id: ids[2], pct: 25 }] });
+    const good = await json(client, 'put', '/api/business/split', {
+      locationId,
+      mode: 'custom',
+      pcts: [
+        { id: ids[0], pct: 50 },
+        { id: ids[1], pct: 25 },
+        { id: ids[2], pct: 25 },
+      ],
+    });
     expect(good.body.recipients.map((r: { previewCents: number }) => r.previewCents)).toEqual([2503, 1251, 1251]);
 
     // Administratorius dar nemato kaip paruoštos – laukia patvirtinimo.
@@ -151,10 +186,18 @@ describe('pilnas pinigų srautas', () => {
     expect(xml.text).toContain(IBANS[2]);
 
     // Pakartotinis eksportas neduplikuoja.
-    const again = await json(admin, 'post', '/api/admin/payouts/export', { period, locationIds: [locationId], collectorIds: [collectorId] });
+    const again = await json(admin, 'post', '/api/admin/payouts/export', {
+      period,
+      locationIds: [locationId],
+      collectorIds: [collectorId],
+    });
     expect(again.text).toContain('<NbOfTxs>4</NbOfTxs>');
 
-    const paid = await json(admin, 'post', '/api/admin/payouts/mark-paid', { period, locationIds: [locationId], collectorIds: [collectorId] });
+    const paid = await json(admin, 'post', '/api/admin/payouts/mark-paid', {
+      period,
+      locationIds: [locationId],
+      collectorIds: [collectorId],
+    });
     expect(paid.body.paid).toBe(4);
     payouts = (await admin.get('/api/admin/payouts')).body;
     expect(payouts.clients[0].status).toBe('paid');

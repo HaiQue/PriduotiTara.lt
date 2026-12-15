@@ -12,12 +12,12 @@ packages/
   shared/     Bendra logika: pinigai, pasidalijimas, IBAN tikrinimas, tipai
 ```
 
-| Vaidmuo | Kas mato | Kelias |
-|---|---|---|
-| Lankytojas | Viešas puslapis ir paraiškos forma | `/` |
-| Administratorius | Užsakymai, surinkėjai, klientai, išmokos (SEPA) | `/admin` |
-| Klientas (verslas) | Paėmimo užsakymas, istorija, pasidalijimas, nustatymai | `/klientas` |
-| Darbuotojas | Savo IBAN įvedimas per nuorodą | `/iban/:token` |
+| Vaidmuo            | Kas mato                                               | Kelias         |
+| ------------------ | ------------------------------------------------------ | -------------- |
+| Lankytojas         | Viešas puslapis ir paraiškos forma                     | `/`            |
+| Administratorius   | Užsakymai, surinkėjai, klientai, išmokos (SEPA)        | `/admin`       |
+| Klientas (verslas) | Paėmimo užsakymas, istorija, pasidalijimas, nustatymai | `/klientas`    |
+| Darbuotojas        | Savo IBAN įvedimas per nuorodą                         | `/iban/:token` |
 
 ## Paleidimas kūrimui
 
@@ -37,15 +37,25 @@ Demonstraciniai prisijungimai (tik `db:seed:demo`): `baras@demo.lt`, `kavine@dem
 
 ## Komandos
 
-| Komanda | Ką daro |
-|---|---|
-| `npm run dev` | API ir svetainė su automatiniu perkrovimu |
-| `npm run typecheck` | TypeScript tikrinimas visuose paketuose |
-| `npm test` | Vienetiniai ir API integraciniai testai (reikia `priduotitara_test` DB) |
-| `npm run build` | Produkcinis build'as (`apps/api/dist`, `apps/web/dist`) |
-| `npm run db:generate` | Nauja migracija pakeitus `apps/api/src/db/schema.ts` |
+| Komanda               | Ką daro                                                                 |
+| --------------------- | ----------------------------------------------------------------------- |
+| `npm run dev`         | API ir svetainė su automatiniu perkrovimu                               |
+| `npm run typecheck`   | TypeScript tikrinimas visuose paketuose                                 |
+| `npm test`            | Vienetiniai ir API integraciniai testai (reikia `priduotitara_test` DB) |
+| `npm run test:e2e`    | Naršyklės testai visam keliui (reikia `priduotitara_e2e` DB)            |
+| `npm run check`       | Lint + formatas + tipai + testai (tas pats kaip CI)                     |
+| `npm run build`       | Produkcinis build'as (`apps/api/dist`, `apps/web/dist`)                 |
+| `npm run db:generate` | Nauja migracija pakeitus `apps/api/src/db/schema.ts`                    |
 
-Produkcijoje: `NODE_ENV=production npm start --workspace=@priduotitara/api` – tas pats serveris atiduoda ir svetainę.
+Produkcijoje:
+
+```bash
+npm ci && npm run build
+NODE_ENV=production npm run db:migrate:prod --workspace=@priduotitara/api
+NODE_ENV=production npm start --workspace=@priduotitara/api   # API + svetainė viename procese
+```
+
+Produkcijoje privalomi `DATABASE_URL`, `IBAN_ENCRYPTION_KEY`, `SEED_ADMIN_PASSWORD` (pirmam `db:seed`).
 
 ## Kaip veikia pinigai
 
@@ -62,4 +72,7 @@ Visos sumos saugomos **centais** (sveikais skaičiais). Centų likučiai dalijan
 - Sesijos – `httpOnly` slapukai, duomenų bazėje saugoma tik žetono maiša.
 - Slaptažodžiai – `scrypt`.
 - Keičiančios užklausos priimamos tik kaip JSON (CSRF apsauga).
-- Kortelių duomenų **nerenkame** – tik IBAN, kuris tikrinamas (mod 97) ir rodomas užmaskuotas.
+- Kortelių duomenų **nerenkame** – tik IBAN: tikrinamas (mod 97), DB saugomas **šifruotas** (AES-256-GCM, `IBAN_ENCRYPTION_KEY`), rodomas užmaskuotas.
+- Pinigų ir gavėjų veiksmai rašomi į `audit_log`.
+
+Daugiau: [docs/ARCHITEKTURA.md](docs/ARCHITEKTURA.md), [docs/TESTAVIMAS.md](docs/TESTAVIMAS.md), [CONTRIBUTING.md](CONTRIBUTING.md).

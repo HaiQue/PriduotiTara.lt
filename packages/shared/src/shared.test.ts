@@ -3,16 +3,40 @@ import { splitAmount, isValidIban, maskIban, shares, depositCents, SplitError } 
 
 describe('splitAmount', () => {
   it('lygiomis dalimis, suma išlieka', () => {
-    const r = splitAmount(6200, [{ id: 'a', pct: 0 }, { id: 'b', pct: 0 }, { id: 'c', pct: 0 }, { id: 'd', pct: 0 }], 'equal');
+    const r = splitAmount(
+      6200,
+      [
+        { id: 'a', pct: 0 },
+        { id: 'b', pct: 0 },
+        { id: 'c', pct: 0 },
+        { id: 'd', pct: 0 },
+      ],
+      'equal',
+    );
     expect(r.map((x) => x.cents)).toEqual([1550, 1550, 1550, 1550]);
   });
   it('centų likučiai paskirstomi', () => {
-    const r = splitAmount(100, [{ id: 'a', pct: 0 }, { id: 'b', pct: 0 }, { id: 'c', pct: 0 }], 'equal');
+    const r = splitAmount(
+      100,
+      [
+        { id: 'a', pct: 0 },
+        { id: 'b', pct: 0 },
+        { id: 'c', pct: 0 },
+      ],
+      'equal',
+    );
     expect(r.reduce((s, x) => s + x.cents, 0)).toBe(100);
     expect(r.map((x) => x.cents)).toEqual([34, 33, 33]);
   });
   it('procentais', () => {
-    const r = splitAmount(6200, [{ id: 'a', pct: 40 }, { id: 'b', pct: 60 }], 'custom');
+    const r = splitAmount(
+      6200,
+      [
+        { id: 'a', pct: 40 },
+        { id: 'b', pct: 60 },
+      ],
+      'custom',
+    );
     expect(r.map((x) => x.cents)).toEqual([2480, 3720]);
   });
   it('procentų suma ne 100 – klaida', () => {

@@ -7,7 +7,7 @@ import { Avatar, Spinner, cx, ErrorBox } from '../components/ui';
 import { useLogout, useMe } from '../lib/auth';
 import { api } from '../lib/api';
 import { initials } from '../lib/format';
-import type { Location } from '../lib/types';
+import type { Location } from '@priduotitara/shared';
 
 const LocationCtx = createContext<{ location: Location; locations: Location[] } | null>(null);
 export const useLocationCtx = () => {
@@ -21,9 +21,14 @@ const STORAGE_KEY = 'pt.location';
 export function ClientLayout() {
   const { data: me } = useMe();
   const logout = useLogout();
-  const q = useQuery({ queryKey: ['business', 'locations'], queryFn: () => api.get<{ locations: Location[] }>('/business/locations').then((r) => r.locations) });
+  const q = useQuery({
+    queryKey: ['business', 'locations'],
+    queryFn: () => api.get<{ locations: Location[] }>('/business/locations').then((r) => r.locations),
+  });
   const [selected, setSelected] = useState<string | null>(() => localStorage.getItem(STORAGE_KEY));
-  useEffect(() => { if (selected) localStorage.setItem(STORAGE_KEY, selected); }, [selected]);
+  useEffect(() => {
+    if (selected) localStorage.setItem(STORAGE_KEY, selected);
+  }, [selected]);
 
   const locations = q.data ?? [];
   const location = locations.find((l) => l.id === selected) ?? locations[0];
@@ -49,35 +54,58 @@ export function ClientLayout() {
                 onChange={(e) => setSelected(e.target.value)}
                 className="h-10 rounded-[10px] border border-line bg-surface-2 px-3 font-semibold"
               >
-                {locations.map((l) => <option key={l.id} value={l.id}>{l.name}</option>)}
+                {locations.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.name}
+                  </option>
+                ))}
               </select>
             </label>
           ) : location ? (
-            <span className="flex h-10 items-center rounded-[10px] border border-line bg-surface-2 px-3 text-sm"><span className="font-semibold">{location.name}</span></span>
+            <span className="flex h-10 items-center rounded-[10px] border border-line bg-surface-2 px-3 text-sm">
+              <span className="font-semibold">{location.name}</span>
+            </span>
           ) : null}
-          <nav aria-label="Kliento meniu" className="flex flex-1 flex-wrap gap-1">
+          <nav
+            aria-label="Kliento meniu"
+            className="order-last -mx-1 flex w-full gap-1 overflow-x-auto px-1 pb-1 md:order-none md:w-auto md:flex-1 md:pb-0"
+          >
             {nav.map((n) => (
               <NavLink
                 key={n.to}
                 to={n.to}
                 end={n.end}
-                className={({ isActive }) => cx('rounded-lg px-3.5 py-2.5 text-sm no-underline', isActive ? 'bg-mint-soft font-semibold text-brand-dark' : 'text-body hover:bg-line-soft')}
+                className={({ isActive }) =>
+                  cx(
+                    'shrink-0 rounded-lg px-3.5 py-2.5 text-sm whitespace-nowrap no-underline',
+                    isActive ? 'bg-mint-soft font-semibold text-brand-dark' : 'text-body hover:bg-line-soft',
+                  )
+                }
               >
                 {n.label}
               </NavLink>
             ))}
           </nav>
-          <div className="flex items-center gap-2.5">
+          <div className="ml-auto flex items-center gap-2.5 md:ml-0">
             <Avatar text={initials(business ?? '?')} />
             <span className="hidden text-sm font-semibold sm:inline">{business}</span>
-            <button type="button" onClick={logout} aria-label="Atsijungti" className="rounded-lg p-2 text-muted hover:bg-line-soft hover:text-ink">
+            <button
+              type="button"
+              onClick={logout}
+              aria-label="Atsijungti"
+              className="rounded-lg p-2 text-muted hover:bg-line-soft hover:text-ink"
+            >
               <LogOut className="size-4" aria-hidden />
             </button>
           </div>
         </div>
       </header>
       <main className="mx-auto flex max-w-[1240px] flex-col gap-6 px-5 pt-8 pb-12 sm:px-8">
-        {q.isLoading ? <Spinner /> : q.error ? <ErrorBox error={q.error} onRetry={() => q.refetch()} /> : location ? (
+        {q.isLoading ? (
+          <Spinner />
+        ) : q.error ? (
+          <ErrorBox error={q.error} onRetry={() => q.refetch()} />
+        ) : location ? (
           <LocationCtx.Provider value={{ location, locations }}>
             <Outlet />
           </LocationCtx.Provider>

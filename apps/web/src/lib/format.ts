@@ -12,7 +12,17 @@ export const formatToday = () => {
 };
 
 export const initials = (name: string) =>
-  name.split(/\s+/).filter(Boolean).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+  name
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((w) => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
 export const BAG_LABELS: Record<string, string> = { '1-3': '1–3 maišai', '4-6': '4–6 maišai', '7-10': '7–10 maišų', '10+': '10+ maišų' };
-export const WINDOW_LABELS: Record<string, string> = { asap: 'Kuo greičiau', today_evening: 'Šiandien 16–18 val.', scheduled: 'Suplanuota' };
+export const WINDOW_LABELS: Record<string, string> = {
+  asap: 'Kuo greičiau',
+  today_evening: 'Šiandien 16–18 val.',
+  scheduled: 'Suplanuota',
+};

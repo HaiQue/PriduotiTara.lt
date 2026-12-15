@@ -58,7 +58,10 @@ export function authRoutes(db: Db) {
     const body = z.object({ current: z.string(), next: z.string().min(8, 'Bent 8 simboliai') }).parse(req.body);
     const [user] = await db.select().from(users).where(eq(users.id, req.user!.id));
     if (!user || !(await verifyPassword(body.current, user.passwordHash))) throw new HttpError(400, 'Neteisingas dabartinis slaptažodis');
-    await db.update(users).set({ passwordHash: await hashPassword(body.next) }).where(eq(users.id, user.id));
+    await db
+      .update(users)
+      .set({ passwordHash: await hashPassword(body.next) })
+      .where(eq(users.id, user.id));
     res.json({ ok: true });
   });
 

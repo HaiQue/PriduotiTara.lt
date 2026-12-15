@@ -20,8 +20,7 @@ export class SplitError extends Error {}
  */
 export function splitAmount(totalCents: number, recipients: SplitInput[], mode: SplitMode): SplitLine[] {
   if (recipients.length === 0) throw new SplitError('Nėra gavėjų');
-  const weights =
-    mode === 'equal' ? recipients.map(() => 1) : recipients.map((r) => r.pct);
+  const weights = mode === 'equal' ? recipients.map(() => 1) : recipients.map((r) => r.pct);
   if (mode === 'custom') {
     const sum = weights.reduce((a, b) => a + b, 0);
     if (sum !== 100) throw new SplitError(`Procentų suma turi būti 100, dabar ${sum}`);
@@ -31,9 +30,7 @@ export function splitAmount(totalCents: number, recipients: SplitInput[], mode: 
   const raw = weights.map((w) => (totalCents * w) / weightSum);
   const floors = raw.map(Math.floor);
   let rest = totalCents - floors.reduce((a, b) => a + b, 0);
-  const order = raw
-    .map((v, i) => ({ i, frac: v - Math.floor(v) }))
-    .sort((a, b) => b.frac - a.frac || a.i - b.i);
+  const order = raw.map((v, i) => ({ i, frac: v - Math.floor(v) })).sort((a, b) => b.frac - a.frac || a.i - b.i);
   for (const { i } of order) {
     if (rest <= 0) break;
     floors[i]! += 1;
@@ -41,7 +38,7 @@ export function splitAmount(totalCents: number, recipients: SplitInput[], mode: 
   }
   return recipients.map((r, i) => ({
     id: r.id,
-    pct: mode === 'equal' ? Math.round((10000 / recipients.length)) / 100 : r.pct,
+    pct: mode === 'equal' ? Math.round(10000 / recipients.length) / 100 : r.pct,
     cents: floors[i]!,
   }));
 }

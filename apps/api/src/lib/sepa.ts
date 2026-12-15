@@ -26,7 +26,10 @@ const amount = (cents: number) => (cents / 100).toFixed(2);
  * importuoti į verslo internetinę bankininkystę (Swedbank, SEB, Luminor, Revolut Business ir kt.).
  */
 export function buildPain001(debtor: SepaDebtor, transfers: SepaTransfer[], now = new Date()): string {
-  const msgId = `PT-${now.toISOString().replace(/[-:TZ.]/g, '').slice(0, 14)}`;
+  const msgId = `PT-${now
+    .toISOString()
+    .replace(/[-:TZ.]/g, '')
+    .slice(0, 14)}`;
   const total = transfers.reduce((s, t) => s + t.amountCents, 0);
   const execDate = now.toISOString().slice(0, 10);
   const txs = transfers

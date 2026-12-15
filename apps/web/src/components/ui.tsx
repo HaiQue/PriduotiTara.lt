@@ -46,7 +46,12 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
   );
 });
 
-export function Card({ className, children, as: Tag = 'section', ...rest }: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'aside' } & Record<string, unknown>) {
+export function Card({
+  className,
+  children,
+  as: Tag = 'section',
+  ...rest
+}: { className?: string; children: ReactNode; as?: 'section' | 'div' | 'aside' } & Record<string, unknown>) {
   return (
     <Tag className={cx('rounded-[14px] border border-line bg-white', className)} {...rest}>
       {children}
@@ -73,35 +78,65 @@ const tones: Record<Tone, string> = {
 };
 
 export function Badge({ tone = 'neutral', children }: { tone?: Tone; children: ReactNode }) {
-  return <span className={cx('inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold', tones[tone])}>{children}</span>;
+  return (
+    <span className={cx('inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold', tones[tone])}>{children}</span>
+  );
 }
 
 const statusTone: Record<PickupStatus, Tone> = {
-  pending: 'warn', assigned: 'info', en_route: 'info', picked_up: 'info', delivered: 'success', cancelled: 'neutral',
+  pending: 'warn',
+  assigned: 'info',
+  en_route: 'info',
+  picked_up: 'info',
+  delivered: 'success',
+  cancelled: 'neutral',
 };
 export function StatusBadge({ status }: { status: PickupStatus }) {
   return <Badge tone={statusTone[status]}>{PICKUP_STATUS_LABELS[status]}</Badge>;
 }
 
-export function Field({ label, error, hint, children, id }: { label: string; error?: string; hint?: string; children: (id: string) => ReactNode; id?: string }) {
+export function Field({
+  label,
+  error,
+  hint,
+  children,
+  id,
+}: {
+  label: string;
+  error?: string;
+  hint?: string;
+  children: (id: string) => ReactNode;
+  id?: string;
+}) {
   const auto = useId();
   const fid = id ?? auto;
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={fid} className="text-[13px] font-semibold">{label}</label>
+      <label htmlFor={fid} className="text-[13px] font-semibold">
+        {label}
+      </label>
       {children(fid)}
       {hint && !error && <span className="text-xs text-muted">{hint}</span>}
-      {error && <span role="alert" className="text-xs font-medium text-danger-fg">{error}</span>}
+      {error && (
+        <span role="alert" className="text-xs font-medium text-danger-fg">
+          {error}
+        </span>
+      )}
     </div>
   );
 }
 
-const inputCls = 'h-11 w-full rounded-[10px] border border-line-strong bg-white px-3 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none';
+const inputCls =
+  'h-11 w-full rounded-[10px] border border-line-strong bg-white px-3 text-sm text-ink placeholder:text-muted/70 focus:border-brand focus:outline-none';
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...rest }, ref) {
   return <input ref={ref} className={cx(inputCls, className)} {...rest} />;
 });
 export function Select({ className, children, ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {
-  return <select className={cx(inputCls, className)} {...rest}>{children}</select>;
+  return (
+    <select className={cx(inputCls, className)} {...rest}>
+      {children}
+    </select>
+  );
 }
 
 export function Spinner({ label = 'Kraunama…' }: { label?: string }) {
@@ -115,9 +150,16 @@ export function Spinner({ label = 'Kraunama…' }: { label?: string }) {
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const msg = error instanceof Error ? error.message : 'Įvyko klaida';
   return (
-    <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-bg bg-white p-4 text-sm text-danger-fg">
+    <div
+      role="alert"
+      className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-danger-bg bg-white p-4 text-sm text-danger-fg"
+    >
       <span>{msg}</span>
-      {onRetry && <Button variant="outline" size="sm" onClick={onRetry}>Bandyti dar kartą</Button>}
+      {onRetry && (
+        <Button variant="outline" size="sm" onClick={onRetry}>
+          Bandyti dar kartą
+        </Button>
+      )}
     </div>
   );
 }
@@ -128,13 +170,26 @@ export function Empty({ children }: { children: ReactNode }) {
 
 export function Avatar({ text, className, color = 'bg-forest-text' }: { text: string; className?: string; color?: string }) {
   return (
-    <span aria-hidden className={cx('flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-ink', color, className)}>
+    <span
+      aria-hidden
+      className={cx('flex size-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold text-ink', color, className)}
+    >
       {text}
     </span>
   );
 }
 
-export function Stat({ label, value, sub, tone = 'plain' }: { label: string; value: ReactNode; sub?: ReactNode; tone?: 'plain' | 'warn' | 'success' }) {
+export function Stat({
+  label,
+  value,
+  sub,
+  tone = 'plain',
+}: {
+  label: string;
+  value: ReactNode;
+  sub?: ReactNode;
+  tone?: 'plain' | 'warn' | 'success';
+}) {
   return (
     <div
       className={cx(
@@ -144,14 +199,33 @@ export function Stat({ label, value, sub, tone = 'plain' }: { label: string; val
         tone === 'success' && 'border-mint-line bg-mint-soft',
       )}
     >
-      <span className={cx('text-[13px] font-medium', tone === 'warn' ? 'font-semibold text-warn-fg' : tone === 'success' ? 'font-semibold text-brand-dark' : 'text-muted')}>{label}</span>
-      <span className={cx('tabular font-display text-[30px] leading-tight font-bold', tone === 'success' && 'text-brand-dark')}>{value}</span>
+      <span
+        className={cx(
+          'text-[13px] font-medium',
+          tone === 'warn' ? 'font-semibold text-warn-fg' : tone === 'success' ? 'font-semibold text-brand-dark' : 'text-muted',
+        )}
+      >
+        {label}
+      </span>
+      <span className={cx('tabular font-display text-[30px] leading-tight font-bold', tone === 'success' && 'text-brand-dark')}>
+        {value}
+      </span>
       {sub && <span className={cx('text-[13px]', tone === 'warn' ? 'text-warn-fg' : 'text-muted')}>{sub}</span>}
     </div>
   );
 }
 
-export function PageHeader({ eyebrow, title, actions, children }: { eyebrow?: ReactNode; title: string; actions?: ReactNode; children?: ReactNode }) {
+export function PageHeader({
+  eyebrow,
+  title,
+  actions,
+  children,
+}: {
+  eyebrow?: ReactNode;
+  title: string;
+  actions?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div>

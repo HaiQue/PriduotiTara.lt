@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import type { Request, Response, NextFunction, RequestHandler } from 'express';
-import { and, eq, gt } from 'drizzle-orm';
+import { and, eq, gt, lt } from 'drizzle-orm';
 import type { Role } from '@priduotitara/shared';
 import type { Db } from './db/client';
 import { sessions, users } from './db/schema';
@@ -32,6 +32,8 @@ export async function createSession(db: Db, res: Response, userId: string) {
   const token = randomBytes(32).toString('base64url');
   const expiresAt = new Date(Date.now() + env.sessionDays * 86400_000);
   await db.insert(sessions).values({ id: hashToken(token), userId, expiresAt });
+  // Pasinaudojame proga išvalyti pasibaigusias sesijas.
+  await db.delete(sessions).where(lt(sessions.expiresAt, new Date()));
   res.cookie(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',

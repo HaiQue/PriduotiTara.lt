@@ -12,7 +12,9 @@ export const app = createApp(db);
 export const IBANS = ['LT121000011101001000', 'LT601010012345678901', 'LT647044001231465456'];
 
 export async function truncateAll() {
-  await pool.query(`truncate table payouts, split_confirmations, pickups, recipients, collectors, sessions, users, locations, businesses, leads restart identity cascade`);
+  await pool.query(
+    `truncate table payouts, split_confirmations, pickups, recipients, collectors, sessions, users, locations, businesses, leads restart identity cascade`,
+  );
 }
 
 export async function createAdmin(email = 'admin@test.lt', password = 'admin-pass-1') {
@@ -31,4 +33,6 @@ export type Agent = Awaited<ReturnType<typeof login>>;
 
 /** JSON užklausa (serveris reikalauja JSON visoms keičiančioms užklausoms). */
 export const json = (agent: Agent, method: 'post' | 'put' | 'patch' | 'delete', url: string, body: unknown = {}) =>
-  agent[method](url).set('Content-Type', 'application/json').send(body as object);
+  agent[method](url)
+    .set('Content-Type', 'application/json')
+    .send(body as object);

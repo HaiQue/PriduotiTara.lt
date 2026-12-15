@@ -1,10 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { eq } from 'drizzle-orm';
-import { BUSINESS_TYPES, VOLUME_OPTIONS, isValidIban, normalizeIban } from '@priduotitara/shared';
+import { BUSINESS_TYPES, VOLUME_OPTIONS, isValidIban } from '@priduotitara/shared';
 import type { Db } from '../db/client';
 import { businesses, leads, locations, recipients } from '../db/schema';
 import { invalidateConfirmation } from '../services/split';
+import { encryptIban } from '../lib/crypto';
+import { audit } from '../lib/audit';
 import { HttpError, notFound } from '../lib/http';
 
 const leadSchema = z.object({
@@ -48,9 +50,13 @@ export function publicRoutes(db: Db) {
     const row = await findInvite(req.params.token);
     const { iban } = z.object({ iban: z.string() }).parse(req.body);
     if (!isValidIban(iban)) throw new HttpError(400, 'Neteisingas IBAN');
-    await db.update(recipients).set({ iban: normalizeIban(iban), inviteToken: null }).where(eq(recipients.id, row.id));
+    await db
+      .update(recipients)
+      .set({ iban: encryptIban(iban), inviteToken: null })
+      .where(eq(recipients.id, row.id));
     // Pasikeitus gavėjų duomenims, klientas turi patvirtinti pasidalijimą iš naujo.
     await invalidateConfirmation(db, row.locationId);
+    await audit(db, req, 'recipient.iban_via_invite', 'recipient', row.id);
     res.json({ ok: true });
   });
 
