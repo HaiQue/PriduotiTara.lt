@@ -1,0 +1,41 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", sans-serif;
+
+  --color-ink: #10241d;
+  --color-forest: #0f2a22;
+  --color-forest-2: #1c3d32;
+  --color-forest-line: #23483b;
+  --color-forest-muted: #a9bfb4;
+  --color-forest-text: #dce7e1;
+  --color-brand: #0b7a53;
+  --color-brand-dark: #075c3e;
+  --color-mint: #2fbf85;
+  --color-mint-soft: #e3f3eb;
+  --color-mint-line: #bfe3cf;
+  --color-ground: #f5f6f2;
+  --color-surface-2: #fafbf8;
+  --color-line: #e3e6df;
+  --color-line-soft: #eef0ea;
+  --color-line-strong: #c9d0c6;
+  --color-muted: #5a6660;
+  --color-body: #3e4a44;
+  --color-warn-bg: #fdf1d8;
+  --color-warn-fg: #6b4700;
+  --color-warn-line: #f2d9a0;
+  --color-info-bg: #e6edfd;
+  --color-info-fg: #1e3fa8;
+  --color-danger-bg: #fde4e1;
+  --color-danger-fg: #9b1c10;
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; }
+  body { @apply bg-ground text-ink font-sans antialiased; }
+  :focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; }
+  h1, h2, h3 { @apply font-display; }
+}
+
+.tabular { font-variant-numeric: tabular-nums; }

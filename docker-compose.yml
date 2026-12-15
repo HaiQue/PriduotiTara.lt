@@ -1,0 +1,15 @@
+# Vietinė PostgreSQL duomenų bazė kūrimui: docker compose up -d
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: priduotitara
+      POSTGRES_PASSWORD: priduotitara
+      POSTGRES_DB: priduotitara
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./scripts/create-test-db.sql:/docker-entrypoint-initdb.d/create-test-db.sql:ro
+volumes:
+  pgdata:

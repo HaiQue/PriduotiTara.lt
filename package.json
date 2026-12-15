@@ -1,0 +1,24 @@
+{
+  "name": "priduotitara",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace=@priduotitara/api & npm run dev --workspace=@priduotitara/web",
+    "dev:api": "npm run dev --workspace=@priduotitara/api",
+    "dev:web": "npm run dev --workspace=@priduotitara/web",
+    "build": "npm run build --workspace=@priduotitara/api && npm run build --workspace=@priduotitara/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:generate": "npm run db:generate --workspace=@priduotitara/api",
+    "db:migrate": "npm run db:migrate --workspace=@priduotitara/api",
+    "db:seed": "npm run db:seed --workspace=@priduotitara/api"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
