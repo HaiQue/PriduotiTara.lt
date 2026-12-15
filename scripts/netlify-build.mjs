@@ -1,28 +1,27 @@
-// Netlify build'as: sukompiliuoja projektą ir, jei prijungta duomenų bazė, pritaiko migracijas
-// bei sukuria administratorių. Klaidos atveju build'as sustoja su aiškiu pranešimu.
+// Netlify build'as: sukompiliuoja projektą. Duomenų bazę paruošia pati API funkcija
+// (pirmoji užklausa), todėl build'as nesustoja net jei DB dar neprijungta –
+// tik aiškiai praneša, ko trūksta.
 import { execSync } from 'node:child_process';
+import { randomBytes } from 'node:crypto';
 
-const run = (cmd) => execSync(cmd, { stdio: 'inherit' });
-const fail = (msg) => {
-  console.error(`\n✖ ${msg}\n`);
-  process.exit(1);
-};
+execSync('npm run build', { stdio: 'inherit' });
 
-run('npm run build');
-
-const dbUrl = process.env.DATABASE_URL || process.env.NETLIFY_DATABASE_URL;
-if (!dbUrl) {
-  fail('Nėra duomenų bazės. Netlify: Extensions → Neon (Netlify DB) arba nustatykite DATABASE_URL. Žr. docs/NETLIFY.md');
+const warnings = [];
+if (!process.env.DATABASE_URL && !process.env.NETLIFY_DATABASE_URL) {
+  warnings.push('Nėra duomenų bazės: Netlify → Extensions → Neon → Add database (ir „Claim database“).');
 }
 const key = process.env.IBAN_ENCRYPTION_KEY;
 if (!key || Buffer.from(key, 'base64').length !== 32) {
-  fail('Nustatykite IBAN_ENCRYPTION_KEY (32 baitai base64, pvz. `openssl rand -base64 32`). Žr. docs/NETLIFY.md');
+  warnings.push(
+    `Nėra IBAN_ENCRYPTION_KEY. Galite naudoti šį naujai sugeneruotą (išsaugokite slaptažodžių tvarkyklėje): ${randomBytes(32).toString('base64')}`,
+  );
 }
 if ((process.env.SEED_ADMIN_PASSWORD ?? '').length < 10) {
-  fail('Nustatykite SEED_ADMIN_PASSWORD (bent 10 simbolių) ir SEED_ADMIN_EMAIL – taip bus sukurtas administratorius. Žr. docs/NETLIFY.md');
+  warnings.push('Nėra SEED_ADMIN_PASSWORD (bent 10 simbolių) ir SEED_ADMIN_EMAIL – be jų nebus sukurtas administratorius.');
 }
 
-// Migracijoms – tiesioginis (ne per ryšių telkinį) Neon ryšys, jei jis yra.
-const migrateEnv = { ...process.env, DATABASE_URL: process.env.NETLIFY_DATABASE_URL_UNPOOLED || dbUrl };
-execSync('node apps/api/dist/db/migrate.js', { stdio: 'inherit', env: migrateEnv });
-run('node apps/api/dist/db/seed.js');
+if (warnings.length) {
+  console.warn('\n⚠ Svetainė įkelta, bet registracija ir prisijungimas neveiks, kol nesutvarkysite:');
+  for (const w of warnings) console.warn(`  • ${w}`);
+  console.warn('  Pakeitę nustatymus paspauskite Deploys → Trigger deploy. Instrukcija: docs/NETLIFY.md\n');
+}

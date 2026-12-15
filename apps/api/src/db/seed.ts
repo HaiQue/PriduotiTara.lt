@@ -6,7 +6,9 @@ import { createDb, type Db } from './client';
 import { businesses, collectors, leads, locations, pickups, recipients, users } from './schema';
 import { hashPassword } from '../lib/password';
 import { encryptIban } from '../lib/crypto';
-import { env } from '../env';
+import { seedAdmin } from './admin';
+
+export { seedAdmin };
 
 /** Sugeneruoja galiojantį (kontrolinė suma) lietuvišką IBAN demonstraciniams duomenims. */
 function demoIban(account: string): string {
@@ -15,18 +17,6 @@ function demoIban(account: string): string {
   let rem = 0;
   for (const d of numeric) rem = (rem * 10 + Number(d)) % 97;
   return encryptIban(`LT${String(98 - rem).padStart(2, '0')}${bban}`);
-}
-
-export async function seedAdmin(db: Db) {
-  const email = (process.env.SEED_ADMIN_EMAIL ?? 'admin@priduotitara.lt').toLowerCase();
-  const password = process.env.SEED_ADMIN_PASSWORD ?? (env.isProd ? '' : 'admin12345');
-  if (!password) throw new Error('Produkcijoje nurodykite SEED_ADMIN_PASSWORD');
-  const [exists] = await db.select().from(users).where(eq(users.email, email));
-  if (exists) return console.log(`Administratorius ${email} jau yra`);
-  await db
-    .insert(users)
-    .values({ email, name: process.env.SEED_ADMIN_NAME ?? 'Mantas', passwordHash: await hashPassword(password), role: 'admin' });
-  console.log(`Sukurtas administratorius ${email}`);
 }
 
 const daysAgo = (d: number, h = 10) => {

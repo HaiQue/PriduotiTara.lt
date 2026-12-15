@@ -34,10 +34,17 @@ Netlify → **Project configuration → Environment variables**:
 
 ## 4. Paleidimas
 
-**Deploys → Trigger deploy → Deploy site**. Build'as pats pritaiko DB migracijas ir sukuria administratorių.
-Jei ko nors trūksta – build'as sustoja su aiškiu pranešimu, ką nustatyti.
+**Deploys → Trigger deploy → Deploy site**. Build'as niekada nesustoja dėl nustatymų: svetainė įkeliama visada, o build žurnale
+(„Deploy log“) parašyta, ko dar trūksta. Ten pat rasite ir naujai sugeneruotą `IBAN_ENCRYPTION_KEY` reikšmę.
 
-Patikrinimas: `https://<jūsų-adresas>.netlify.app/api/health` turi grąžinti `{"ok":true}`.
+Pirmoji užklausa į API pati paruošia duomenų bazę (migracijos) ir sukuria administratorių.
+
+Patikrinimas: `https://<jūsų-adresas>.netlify.app/api/health`:
+
+- `{"ok":true}` – viskas veikia;
+- `503` su sąrašu `missing` – parašyta, ko trūksta.
+
+> Pakeitus aplinkos kintamuosius, visada reikia **Trigger deploy** – kitaip funkcija jų nemato.
 
 ## Pastabos
 
