@@ -10,6 +10,8 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@fontsource/inter": "^5.3.2",
     "@fontsource/space-grotesk": "^5.3.1",
     "@priduotitara/shared": "^0.1.0",

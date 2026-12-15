@@ -3,6 +3,15 @@
 @theme {
   --font-sans: 'Inter', system-ui, sans-serif;
   --font-display: 'Space Grotesk', 'Inter', sans-serif;
+  /* Viešas puslapis: taros pasaulio spalvos ir šriftai */
+  --font-archivo: 'Archivo Variable', system-ui, sans-serif;
+  --font-receipt: 'IBM Plex Mono', ui-monospace, monospace;
+  --color-stiklas: #1d5c45;
+  --color-stiklas-tamsus: #0e3b2c;
+  --color-aliuminis: #e4e7e2;
+  --color-aliuminis-tamsus: #c9cec7;
+  --color-liemene: #f2d21b;
+  --color-popierius: #fdfdfa;
 
   --color-ink: #10241d;
   --color-forest: #0f2a22;
@@ -51,4 +60,39 @@
 
 .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+/* ---- Viešas puslapis ---- */
+@layer base {
+  .landing :is(h1, h2, h3) {
+    font-family: var(--font-archivo);
+    font-stretch: 118%;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+}
+
+/* Taromato kvito nuplėštas kraštas */
+.receipt-edge {
+  --zz: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 14px 100%;
+  -webkit-mask: var(--zz);
+  mask: var(--zz);
+}
+
+/* Vienintelis judesys puslapyje: kvitas „išsispausdina“ */
+@keyframes print-receipt {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+.receipt-print {
+  animation: print-receipt 1.6s steps(16, end) 0.3s both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .receipt-print {
+    animation: none;
+  }
 }
