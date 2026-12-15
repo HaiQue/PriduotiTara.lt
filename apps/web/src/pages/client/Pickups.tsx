@@ -25,28 +25,31 @@ export function ClientPickups() {
           <Empty>Užsakymų dar nėra</Empty>
         ) : (
           <div className={table.wrap}>
-            <table className={`${table.table} min-w-[760px]`}>
+            <table className={`${table.table} min-w-[860px]`}>
               <thead>
                 <tr>
-                  <th scope="col" className={table.th} style={{ width: '8%' }}>
+                  <th scope="col" className={table.th} style={{ width: '7%' }}>
                     Nr.
                   </th>
-                  <th scope="col" className={table.th} style={{ width: '18%' }}>
+                  <th scope="col" className={table.th} style={{ width: '15%' }}>
                     Užsakyta
                   </th>
                   <th scope="col" className={table.th} style={{ width: '16%' }}>
                     Surinkėjas
                   </th>
-                  <th scope="col" className={table.th} style={{ width: '18%' }}>
+                  <th scope="col" className={table.th} style={{ width: '15%' }}>
                     Būsena
                   </th>
-                  <th scope="col" className={`${table.th} text-right`} style={{ width: '14%' }}>
+                  <th scope="col" className={`${table.th} text-right`} style={{ width: '11%' }}>
                     Kiekis
+                  </th>
+                  <th scope="col" className={table.th} style={{ width: '12%' }}>
+                    Kvitas
                   </th>
                   <th scope="col" className={`${table.th} text-right`} style={{ width: '12%' }}>
                     Užstatas
                   </th>
-                  <th scope="col" className={`${table.th} text-right`} style={{ width: '14%' }}>
+                  <th scope="col" className={`${table.th} text-right`} style={{ width: '12%' }}>
                     Jūsų komandai
                   </th>
                 </tr>
@@ -65,6 +68,7 @@ export function ClientPickups() {
                     <td className={`${table.td} tabular text-right`}>
                       {p.units ? `${formatNumber(p.units)} vnt.` : `~${BAG_LABELS[p.bags] ?? p.bags}`}
                     </td>
+                    <td className={`${table.td} tabular`}>{p.receiptNo ?? '—'}</td>
                     <td className={`${table.td} tabular text-right`}>{p.depositCents ? formatEur(p.depositCents) : '—'}</td>
                     <td className={`${table.td} tabular text-right font-semibold text-brand-dark`}>
                       {p.depositCents ? formatEur(p.clientCents) : '—'}

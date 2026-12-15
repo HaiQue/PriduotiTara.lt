@@ -183,6 +183,7 @@ export interface ClientPickup {
   deliveredAt: string | null;
   units: number | null;
   depositCents: number | null;
+  receiptNo: string | null;
   collectorName: string | null;
   clientCents: number;
 }

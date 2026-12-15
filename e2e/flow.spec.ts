@@ -17,7 +17,7 @@ async function loginAs(page: Page, email: string, password: string) {
 
 test('lankytojas pateikia paraišką', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Tuščia tara');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Taros maišus');
   await page.getByLabel('Įmonės / vietos pavadinimas').fill('Baras E2E');
   await page.getByLabel('Kontaktinis asmuo').fill('Rūta');
   await page.getByLabel('El. paštas').fill('baras@e2e.lt');

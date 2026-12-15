@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { Warehouse, Clock, Users, FileText, CalendarDays, Leaf, Check } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { BUSINESS_TYPES, VOLUME_OPTIONS } from '@priduotitara/shared';
 import { Logo } from '../components/Logo';
 import { Button, Field, Input, Select, cx } from '../components/ui';
@@ -10,53 +10,32 @@ import { useApiForm } from '../lib/form';
 
 const benefits = [
   {
-    icon: Warehouse,
-    title: 'Atlaisvinta vieta',
-    text: 'Maišai su tara nebesikaupia sandėlyje, virtuvėje ar kieme. Surinkėjas atvyksta, kai jų prisikaupia.',
+    title: 'Vietos sandėlyje',
+    text: 'Maišai su buteliais nebestovi prie galinių durų ar sandėlyje. Kai jų prisikaupia, kviečiate surinkėją.',
   },
   {
-    icon: Clock,
-    title: 'Darbuotojų laikas',
-    text: 'Niekam nebereikia po pamainos vežti taros į parduotuvę ir stovėti eilėje prie taromato.',
+    title: 'Darbuotojų laiko',
+    text: 'Niekam nebereikia po pamainos vežti taros į parduotuvę ir stovėti prie taromato.',
   },
   {
-    icon: Users,
-    title: 'Premija komandai',
-    text: 'Jūsų užstato dalį padalijame darbuotojams – lygiai arba procentais. Pinigai keliauja tiesiai į jų sąskaitas.',
+    title: 'Pinigų komandai',
+    text: 'Jūsų pusę užstato padalijame darbuotojams: po lygiai arba jūsų nurodytais procentais. Kiekvienas gauna pervedimą į savo sąskaitą.',
     dark: true,
-  },
-  {
-    icon: FileText,
-    title: 'Viskas skaidru',
-    text: 'Kiekvienas paėmimas – su taromato kvitu, kiekiu ir suma. Mėnesio ataskaitą matote savo paskyroje.',
-  },
-  {
-    icon: CalendarDays,
-    title: 'Pagal jūsų ritmą',
-    text: 'Kvieskite pagal poreikį arba nustatykite reguliarų grafiką – pvz. du kartus per savaitę ryte.',
-  },
-  {
-    icon: Leaf,
-    title: 'Tvarumas, kurį galima parodyti',
-    text: 'Matote, kiek taros grąžinote į perdirbimą – galite tuo pasidalinti su klientais ir socialiniuose tinkluose.',
   },
 ];
 
 const steps = [
-  ['Užsakote', 'Paskyroje nurodote, kiek maišų paruošta ir kada patogu juos paimti.'],
-  ['Surinkėjas atvyksta', 'Artimiausias patikrintas surinkėjas priima užsakymą – matote, kas atvyks.'],
-  ['Priduodama į taromatą', 'Tara priduodama, kvitas įkeliamas į sistemą – suma patvirtinama.'],
-  ['Komanda gauna dalį', 'Mėnesio pabaigoje jūsų dalis pervedama darbuotojams pagal jūsų pasidalijimą.'],
+  ['Užsakote', 'Paskyroje pažymite, kiek maišų paruošta ir kada patogu juos paimti.'],
+  ['Atvyksta surinkėjas', 'Užsakymą priskiriame surinkėjui. Paskyroje matote, kas atvyks ir kokia užsakymo būsena.'],
+  ['Tara priduodama', 'Surinkėjas priduoda tarą į taromatą. Paskyroje matote pakuočių skaičių, sumą ir kvito numerį.'],
+  ['Komanda gauna pinigus', 'Kartą per mėnesį jūsų pusę užstato pervedame darbuotojams taip, kaip nurodėte.'],
 ];
 
 const faq = [
-  ['Kiek kainuoja paslauga?', 'Prisijungti nemokama. Surinkėjo darbas apmokamas iš užstato – jums papildomai mokėti nereikia.'],
-  ['Kaip žinoti, kiek tikrai buvo priduota?', 'Surinkėjas įkelia taromato kvitą, o suma matoma jūsų paskyroje prie kiekvieno paėmimo.'],
-  ['Ar galiu pinigus padalinti darbuotojams?', 'Taip. Nurodote, į kiek dalių dalinti ir kam – pervedame kiekvienam atskirai.'],
-  [
-    'Turime kelis padalinius – ar tinka?',
-    'Taip. Vienoje paskyroje valdote visus padalinius, kiekvienas turi savo komandą ir pasidalijimą.',
-  ],
+  ['Kiek tai kainuoja?', 'Verslui nieko nekainuoja. Surinkėjo darbas apmokamas iš užstato: jis pasilieka pusę.'],
+  ['Kaip žinoti, kiek tikrai priduota?', 'Prie kiekvieno paėmimo paskyroje matote pakuočių skaičių, sumą ir taromato kvito numerį.'],
+  ['Ar pinigus galima padalinti darbuotojams?', 'Taip. Nurodote, kam ir kokia dalimi, o mes pervedame kiekvienam atskirai.'],
+  ['Turime kelis padalinius. Ar tinka?', 'Taip. Vienoje paskyroje matote visus padalinius, kiekvienas turi savo gavėjus ir pasidalijimą.'],
 ];
 
 function CollectorForm() {
@@ -252,20 +231,20 @@ export function Landing() {
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-14 px-5 pt-[72px] pb-24 sm:px-8">
           <div className="flex min-w-0 flex-[1_1_480px] flex-col gap-6">
             <span className="self-start rounded-full bg-forest-2 px-3 py-1.5 text-sm font-semibold text-[#7FE0B4]">
-              Bandomasis etapas Vilniuje – nuo 2027 m. sausio
+              Vilnius · bandomasis etapas nuo 2027 m. sausio
             </span>
-            <h1 className="text-[44px] leading-[1.04] font-bold tracking-[-0.03em] sm:text-[60px]">Tuščia tara – nebe jūsų rūpestis.</h1>
+            <h1 className="text-[44px] leading-[1.04] font-bold tracking-[-0.03em] sm:text-[60px]">Taros maišus išvešime mes</h1>
             <p className="max-w-[540px] text-[19px] leading-relaxed text-[#C9D8D0]">
-              Vienu paspaudimu iškviečiate surinkėją. Jis paima butelius ir skardines, priduoda juos į taromatą, o užstato dalis grįžta jūsų
-              komandai – tiesiai į darbuotojų sąskaitas.
+              Restoranams, barams, kavinėms ir biurams. Užsakote paėmimą, surinkėjas paima butelius bei skardines ir priduoda juos į
+              taromatą. Pusę užstato kartą per mėnesį pervedame jūsų darbuotojams.
             </p>
             <div className="flex flex-wrap gap-3">
-              <a
-                href="#pilotas"
+              <Link
+                to="/registracija"
                 className="flex h-[54px] items-center rounded-xl bg-mint px-[26px] text-base font-bold text-forest no-underline"
               >
                 Registruoti savo verslą
-              </a>
+              </Link>
               <a
                 href="#kaip"
                 className="flex h-[54px] items-center rounded-xl border border-[#3A5E51] px-[22px] text-base font-semibold text-white no-underline"
@@ -273,31 +252,29 @@ export function Landing() {
                 Kaip tai veikia
               </a>
             </div>
-            <p className="text-sm text-forest-muted">Be mokesčio už prisijungimą · Jokių ilgalaikių sutarčių</p>
+            <p className="text-sm text-forest-muted">Verslui nemokama. Nutraukti galite bet kada.</p>
           </div>
-          <div aria-hidden className="relative hidden min-h-[440px] min-w-0 flex-[1_1_420px] sm:block">
+          <div aria-hidden className="relative hidden min-h-[470px] min-w-0 flex-[1_1_420px] sm:block">
             <div className="absolute top-0 right-0 flex w-[340px] flex-col gap-3.5 rounded-[20px] bg-white p-[22px] text-ink shadow-[0_24px_60px_rgba(0,0,0,.35)]">
-              <span className="font-display text-lg font-bold">Kviesti surinkėją</span>
+              <span className="font-display text-lg font-bold">Užsakyti paėmimą</span>
+              <span className="text-[13px] text-muted">Kiek maišų paruošta?</span>
               <div className="flex gap-1.5 text-[13px]">
                 <span className="rounded-lg border border-line px-3 py-2">1–3</span>
                 <span className="rounded-lg bg-brand px-3 py-2 font-bold text-white">4–6 maišai</span>
-                <span className="rounded-lg border border-line px-3 py-2">7+</span>
+                <span className="rounded-lg border border-line px-3 py-2">7–10</span>
               </div>
-              <div className="flex items-center gap-2.5 rounded-xl bg-ground p-3 text-[13px]">
-                <span className="flex size-9 items-center justify-center rounded-full bg-forest-text text-xs font-bold">TK</span>
-                <span>
-                  <strong>Tomas atvyks po 12 min.</strong>
-                  <br />
-                  <span className="text-muted">Surinkėjas · ★ 4,9</span>
-                </span>
+              <span className="text-[13px] text-muted">Kada paimti?</span>
+              <div className="flex gap-1.5 text-[13px]">
+                <span className="rounded-lg bg-brand px-3 py-2 font-bold text-white">Kuo greičiau</span>
+                <span className="rounded-lg border border-line px-3 py-2">Šiandien 16–18 val.</span>
               </div>
               <span className="flex h-11 items-center justify-center rounded-[10px] bg-forest text-sm font-bold text-white">
-                Užsakymas patvirtintas
+                Kviesti surinkėją
               </span>
             </div>
-            <div className="absolute top-[250px] left-0 flex w-[300px] flex-col gap-3 rounded-[20px] bg-white p-5 text-ink shadow-[0_24px_60px_rgba(0,0,0,.35)]">
-              <span className="text-[13px] font-semibold text-muted">Mėnesio išmoka komandai</span>
-              <span className="font-display text-[34px] font-bold text-brand">+62,00 €</span>
+            <div className="absolute top-[300px] left-0 flex w-[300px] flex-col gap-3 rounded-[20px] bg-white p-5 text-ink shadow-[0_24px_60px_rgba(0,0,0,.35)]">
+              <span className="text-[13px] font-semibold text-muted">Pavyzdys: mėnesio išmoka komandai</span>
+              <span className="font-display text-[34px] font-bold text-brand">62,00 €</span>
               <div className="flex h-2.5 gap-0.5 overflow-hidden rounded-full">
                 <span className="flex-1 bg-brand" />
                 <span className="flex-1 bg-mint" />
@@ -310,38 +287,14 @@ export function Landing() {
         </div>
       </section>
 
-      <section aria-label="Kam skirta" className="border-b border-line bg-white">
-        <div className="mx-auto flex max-w-[1200px] flex-wrap items-center justify-center gap-x-7 gap-y-3 px-5 py-7 sm:px-8">
-          <span className="text-[15px] font-semibold text-muted">Sukurta tiems, kur tara kaupiasi kasdien:</span>
-          {['Restoranams', 'Barams', 'Kavinėms', 'Biurams', 'Viešbučiams', 'Renginiams'].map((x) => (
-            <span key={x} className="text-base font-semibold">
-              {x}
-            </span>
-          ))}
-        </div>
-      </section>
-
       <section id="nauda" className="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 pt-24 pb-12 sm:px-8">
-        <div className="max-w-[720px]">
-          <p className="mb-2.5 text-sm font-bold tracking-[0.08em] text-brand uppercase">Kodėl verta prisijungti</p>
-          <h2 className="text-[34px] leading-[1.1] font-bold tracking-tight sm:text-[42px]">
-            Mažiau maišų kieme. Daugiau laiko darbui. Premija komandai.
-          </h2>
-        </div>
+        <h2 className="text-[34px] leading-[1.1] font-bold tracking-tight sm:text-[42px]">Ką gaunate</h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-5">
-          {benefits.map(({ icon: Icon, title, text, dark }) => (
+          {benefits.map(({ title, text, dark }) => (
             <div
               key={title}
               className={cx('flex flex-col gap-3 rounded-[18px] p-7', dark ? 'bg-forest text-white' : 'border border-line bg-white')}
             >
-              <span
-                className={cx(
-                  'flex size-12 items-center justify-center rounded-[14px]',
-                  dark ? 'bg-forest-2 text-[#7FE0B4]' : 'bg-mint-soft text-brand-dark',
-                )}
-              >
-                <Icon className="size-[22px]" aria-hidden />
-              </span>
               <h3 className="font-sans text-[19px] font-bold">{title}</h3>
               <p className={cx('text-[15px] leading-relaxed', dark ? 'text-[#C9D8D0]' : 'text-body')}>{text}</p>
             </div>
@@ -350,17 +303,13 @@ export function Landing() {
       </section>
 
       <section id="kaip" className="mx-auto flex max-w-[1200px] flex-col gap-10 px-5 pt-12 pb-24 sm:px-8">
-        <div className="max-w-[720px]">
-          <p className="mb-2.5 text-sm font-bold tracking-[0.08em] text-brand uppercase">Kaip tai veikia</p>
-          <h2 className="text-[34px] leading-[1.1] font-bold tracking-tight sm:text-[42px]">
-            Kaip užsisakyti taksi – tik vežamas butelių maišas.
-          </h2>
-        </div>
+        <h2 className="text-[34px] leading-[1.1] font-bold tracking-tight sm:text-[42px]">Kaip tai veikia</h2>
         <ol className="grid grid-cols-[repeat(auto-fit,minmax(240px,1fr))] gap-5">
           {steps.map(([title, text], i) => (
             <li key={title} className="flex flex-col gap-3 border-t-[3px] border-brand pt-5">
-              <span className="font-display text-[40px] font-bold text-brand">0{i + 1}</span>
-              <h3 className="font-sans text-[19px] font-bold">{title}</h3>
+              <h3 className="font-sans text-[19px] font-bold">
+                <span className="text-brand">{i + 1}.</span> {title}
+              </h3>
               <p className="text-[15px] leading-relaxed text-body">{text}</p>
             </li>
           ))}
@@ -370,12 +319,10 @@ export function Landing() {
       <section className="border-y border-line bg-white">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-center gap-14 px-5 py-[88px] sm:px-8">
           <div className="flex min-w-0 flex-[1_1_420px] flex-col gap-[18px]">
-            <p className="text-sm font-bold tracking-[0.08em] text-brand uppercase">Kur keliauja užstatas</p>
-            <h2 className="text-[34px] leading-[1.1] font-bold tracking-tight sm:text-[40px]">
-              Pinigai, kuriuos anksčiau išmesdavote kartu su tara
-            </h2>
+            <h2 className="text-[34px] leading-[1.1] font-bold tracking-tight sm:text-[40px]">Kiek tai pinigų</h2>
             <p className="text-[17px] leading-relaxed text-body">
-              Kiekviena užstato pakuotė verta 0,10 €. Pusę gauna surinkėjas už savo darbą, kitą pusę – jūsų komanda. Paprasta: 50 / 50.
+              Už kiekvieną butelį ar skardinę su užstato ženklu taromatas grąžina 0,10 €. Pusę pasilieka surinkėjas už savo darbą, kitą pusę
+              gauna jūsų komanda.
             </p>
           </div>
           <div className="flex min-w-0 flex-[1_1_440px] flex-col gap-[18px] rounded-[20px] bg-ground p-7">
@@ -406,9 +353,10 @@ export function Landing() {
       <section id="surinkejams" className="mx-auto max-w-[1200px] px-5 py-[72px] sm:px-8">
         <div className="flex flex-wrap items-center justify-between gap-6 rounded-3xl bg-mint-soft p-8 sm:p-10">
           <div className="min-w-0 flex-[1_1_480px]">
-            <h2 className="mb-2 text-[30px] font-bold text-forest">Norite užsidirbti lanksčiu grafiku?</h2>
+            <h2 className="mb-2 text-[30px] font-bold text-forest">Norite būti surinkėju?</h2>
             <p className="text-[17px] leading-relaxed text-[#24443A]">
-              Tapkite surinkėju: priimkite užsakymus, kai jums patogu, ir gaukite 50 % kiekvienos priduotos pakuotės užstato.
+              Dirbate tada, kai jums patogu. Už kiekvieną priduotą pakuotę gaunate 0,05 €, t. y. pusę užstato. Palikite kontaktus ir
+              paskambinsime.
             </p>
           </div>
           <CollectorForm />
@@ -418,16 +366,15 @@ export function Landing() {
       <section id="pilotas" className="bg-forest text-white">
         <div className="mx-auto flex max-w-[1200px] flex-wrap items-start gap-14 px-5 py-24 sm:px-8">
           <div className="flex min-w-0 flex-[1_1_400px] flex-col gap-5">
-            <h2 className="text-[36px] leading-[1.08] font-bold tracking-tight sm:text-[44px]">Prisijunkite prie bandomojo etapo</h2>
+            <h2 className="text-[36px] leading-[1.08] font-bold tracking-tight sm:text-[44px]">Bandomasis etapas</h2>
             <p className="text-[17px] leading-relaxed text-[#C9D8D0]">
-              2027 m. sausį pradedame su keliais Vilniaus restoranais ir barais. Išbandykite paslaugą viename savo padalinyje – nemokamai ir
-              be įsipareigojimų.
+              Nuo 2027 m. sausio pradedame Vilniuje su keliais restoranais ir barais. Galite išbandyti viename savo padalinyje.
             </p>
             <ul className="flex flex-col gap-3 text-base">
               {[
-                'Asmeninis paleidimas ir apmokymas komandai',
-                'Tiesioginis ryšys su kūrėju – jūsų pastabos virs funkcijomis',
-                'Galite nutraukti bet kada',
+                'Pirmą paėmimą suderiname kartu ir parodome komandai, kaip viskas veikia',
+                'Pastabas rašote tiesiai kūrėjui, programą taisome pagal jas',
+                'Verslui nemokama, nutraukti galite bet kada',
               ].map((x) => (
                 <li key={x} className="flex items-center gap-2.5">
                   <Check className="size-5 shrink-0 text-mint" aria-hidden />
@@ -443,11 +390,11 @@ export function Landing() {
             >
               <span>
                 <strong className="block text-lg">Norite pradėti iš karto?</strong>
-                <span className="text-sm">Užsiregistruokite per 2 minutes – patvirtinsime per 1 darbo dieną.</span>
+                <span className="text-sm">Užsiregistruokite. Paskyrą patvirtiname per 1 darbo dieną.</span>
               </span>
               <span className="shrink-0 rounded-xl bg-forest px-4 py-2.5 font-bold text-white">Registruotis</span>
             </Link>
-            <p className="text-center text-sm text-forest-muted">arba palikite kontaktus – paskambinsime ir viską paaiškinsime</p>
+            <p className="text-center text-sm text-forest-muted">Arba palikite kontaktus ir paskambinsime</p>
             <LeadForm />
           </div>
         </div>

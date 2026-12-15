@@ -178,6 +178,7 @@ export function businessRoutes(db: Db) {
         deliveredAt: pickups.deliveredAt,
         units: pickups.units,
         depositCents: pickups.depositCents,
+        receiptNo: pickups.receiptNo,
         collectorName: collectors.name,
       })
       .from(pickups)
